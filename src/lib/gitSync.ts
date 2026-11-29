@@ -197,9 +197,13 @@ async function githubJson<T>(c: GitConfig, url: string, method: string, body?: u
 }
 
 /**
- * Un SOLO commit con più file (Git Data API: albero → commit → ref). Il ref si aggiorna senza
+ * Un SOLO commit con più file (Git Data API: blob → albero → commit → ref). Il ref si aggiorna senza
  * `force`: se nel frattempo il branch è avanzato, GitHub rifiuta (422) e non si scrive niente.
  * Ritorna lo sha del blob di ogni file, per ricordare lo stato sincronizzato.
+ *
+ * Gli sha si prendono dai blob creati qui, NON dalla risposta di `POST /trees`: quella elenca solo le voci della
+ * radice, e un file dentro una cartella (`backups/…`) compare come la cartella. Cercarlo per percorso falliva dopo
+ * che il ref era già stato aggiornato: il commit c'era ma il locale non veniva aggiornato.
  */
 async function commitFiles(
   c: GitConfig,
@@ -214,15 +218,13 @@ async function commitFiles(
     `${repo}/commits/${head.object.sha}`,
     'GET',
   )
-  const tree = await githubJson<{ sha: string; tree: Array<{ path: string; sha: string }> }>(
-    c,
-    `${repo}/trees`,
-    'POST',
-    {
-      base_tree: parent.tree.sha,
-      tree: files.map((f) => ({ path: f.path, mode: '100644', type: 'blob', content: f.content })),
-    },
+  const blobs = await Promise.all(
+    files.map((f) => githubJson<{ sha: string }>(c, `${repo}/blobs`, 'POST', { content: f.content, encoding: 'utf-8' })),
   )
+  const tree = await githubJson<{ sha: string }>(c, `${repo}/trees`, 'POST', {
+    base_tree: parent.tree.sha,
+    tree: files.map((f, i) => ({ path: f.path, mode: '100644', type: 'blob', sha: blobs[i].sha })),
+  })
   const commit = await githubJson<{ sha: string }>(c, `${repo}/commits`, 'POST', {
     message,
     tree: tree.sha,
@@ -236,13 +238,7 @@ async function commitFiles(
     }
     throw e
   }
-  const shas: Record<string, string> = {}
-  for (const f of files) {
-    const entry = tree.tree.find((t) => t.path === f.path)
-    if (!entry) throw new Error('GitHub: risposta incompleta')
-    shas[f.path] = entry.sha
-  }
-  return shas
+  return Object.fromEntries(files.map((f, i) => [f.path, blobs[i].sha]))
 }
 
 function rememberSynced(hash: string, sha: string): void {

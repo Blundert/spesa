@@ -2,6 +2,14 @@ export type ChangelogEntry = { it: string[]; en: string[] }
 
 // Ordine: più recente in cima. Aggiungere una entry ad ogni nuova versione.
 export const changelog: Record<string, ChangelogEntry> = {
+  '1.4.10': {
+    it: [
+      'Sincronizzazione: "Applica unione" (e "Usa remoto", "Scarica da remoto" e il cambio di branch con il backup del locale) non resta più bloccato con l\'errore "GitHub: risposta incompleta". Il commit su GitHub veniva scritto ma l\'app non se ne accorgeva: il dispositivo restava com\'era, e alla sincronizzazione dopo ricompariva il conflitto da unire, ancora e ancora',
+    ],
+    en: [
+      'Sync: "Apply merge" (and "Use remote", "Download from remote" and switching branch with a backup of the local data) no longer gets stuck with the error "GitHub: incomplete response". The commit was written to GitHub but the app did not notice: the device stayed as it was, and at the next sync the same conflict to merge showed up again, over and over',
+    ],
+  },
   '1.4.9': {
     it: [
       'Liste condivise: quelle che non hai aperta si controllano ogni 30 secondi (prima 15), per consumare meno batteria e dati; la lista aperta resta a 15 secondi (5 durante una spesa). Tornando all\'app o aprendo la lista la sincronizzazione parte subito',

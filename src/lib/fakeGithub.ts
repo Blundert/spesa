@@ -11,13 +11,13 @@ export class FakeGithub {
   override: Override | undefined
   /** Se true, il PATCH del ref risponde 422 (il branch è avanzato nel frattempo). */
   rejectRefUpdate = false
-  /** Se true, la risposta di POST /trees non elenca i file. */
-  omitTreeEntries = false
   /** Se true, GET contents risponde senza `content` ma con `download_url`. */
   useDownloadUrl = false
   /** Se true, GET contents risponde senza `content` né `download_url`. */
   emptyContents = false
   private pendingTree: Array<{ path: string; content: string }> = []
+  /** Blob creati con POST /git/blobs: sha → contenuto. */
+  private blobs = new Map<string, string>()
   private pendingMessage = ''
   /** Branch diversi da main: nome → file. */
   branchFiles = new Map<string, Map<string, string>>()
@@ -109,13 +109,23 @@ export class FakeGithub {
       this.branchFiles.set(name, new Map(this.files))
       return json({})
     }
+    if (/\/git\/blobs$/.test(url)) {
+      const content = (body as { content: string }).content
+      const sha = FakeGithub.sha(content)
+      this.blobs.set(sha, content)
+      return json({ sha }, 201)
+    }
     if (/\/git\/trees$/.test(url)) {
-      const b = body as { tree: Array<{ path: string; content: string }> }
-      this.pendingTree = b.tree
-      return json({
-        sha: `t${this.commits + 1}`,
-        tree: this.omitTreeEntries ? [] : b.tree.map((e) => ({ path: e.path, sha: FakeGithub.sha(e.content) })),
-      })
+      // Le voci hanno `content` oppure `sha` di un blob già creato.
+      const b = body as { tree: Array<{ path: string; content?: string; sha?: string }> }
+      this.pendingTree = b.tree.map((e) => ({ path: e.path, content: e.content ?? this.blobs.get(e.sha as string) ?? '' }))
+      // Come GitHub: la risposta elenca solo le voci della RADICE; un file dentro una cartella compare come la cartella.
+      const root = new Map<string, { path: string; type: string; sha: string }>()
+      for (const e of this.pendingTree) {
+        const [first, ...rest] = e.path.split('/')
+        root.set(first, rest.length ? { path: first, type: 'tree', sha: `tree-${first}` } : { path: first, type: 'blob', sha: FakeGithub.sha(e.content) })
+      }
+      return json({ sha: `t${this.commits + 1}`, tree: [...root.values()] }, 201)
     }
     if (/\/git\/commits$/.test(url)) {
       this.pendingMessage = (body as { message: string }).message

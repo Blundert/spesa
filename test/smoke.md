@@ -379,6 +379,7 @@ Serve un repo di prova e due dispositivi con modifiche diverse (es. una settiman
 5. Una settimana portata dal remoto con articoli, negozio o piatti che qui non esistono li aggiunge da sola, anche se il loro gruppo è su "Non portare"
 6. Se i due lati coincidono: "I dati … coincidono: non c'è niente da unire." Se la lettura del remoto fallisce: messaggio di errore
 7. "Applica unione" → conferma → toast "Unione applicata" (con il backup salvato) e si torna a Sincronizzazione. Nel repo UN commit "Merge …" con il file dei dati e i file in `backups/` (locale e remoto); le spese portate hanno id nuovi e gli acquisti restano collegati; le statistiche degli articoli sono coerenti con gli acquisti
+   Con DUE dispositivi dello stesso account (due browser o due origini) collegati allo stesso repo: modifica una lista normale diversa su ciascuno, sincronizza il primo, poi sul secondo "Sincronizza ora" → conflitto → "Rivedi e unisci" → "Applica unione". Deve finire con "Unione applicata", la schermata che torna a Sincronizzazione, il dispositivo con i dati uniti e NESSUN errore (in particolare non "GitHub: risposta incompleta"); subito dopo "Sincronizza ora" dice "Già aggiornato" e sull'altro dispositivo non compare di nuovo il conflitto. Nel repo c'è UN commit "Merge …" con i dati e i due file in `backups/`
 8. Con il token revocato o il branch avanzato nel frattempo: errore e dati locali invariati
 
 ### Flusso 43 — Branch (mobile e desktop)

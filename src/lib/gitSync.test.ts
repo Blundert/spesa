@@ -290,12 +290,6 @@ describe('scrittura atomica (commit unico)', () => {
     gh.override = (m) => (m === 'PATCH' ? new TypeError('offline') : undefined)
     await expect(restoreFromBackup(await remoteWith('Unito'), 'repo')).rejects.toThrow('offline')
   })
-
-  it('risposta senza i file dell’albero', async () => {
-    await diverged()
-    gh.omitTreeEntries = true
-    await expect(restoreFromBackup(await remoteWith('Unito'), 'repo')).rejects.toThrow('risposta incompleta')
-  })
 })
 
 describe('loadRemoteBackup', () => {
