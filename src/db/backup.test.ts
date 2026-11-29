@@ -178,6 +178,48 @@ describe('liste condivise nel backup', () => {
     expect(exported.shoppingLists?.find((l) => l.id === 5)?.shared).toBeDefined() // il collegamento resta
   })
 
+  it('non include gli articoli e i supermercati che esistono solo per dati condivisi (ma sì quelli che servono anche a me)', async () => {
+    await db.categories.bulkAdd([{ id: 1, name: 'Frigo', sortOrder: 0 }])
+    await db.items.bulkAdd([
+      { id: 1, name: 'Solo condiviso', normalizedName: 'solo condiviso', categoryId: 1, lastPriceCents: null, suggestedPriceCents: null },
+      { id: 2, name: 'Solo spesa di Anna', normalizedName: 'solo spesa di anna', categoryId: 1, lastPriceCents: null, suggestedPriceCents: null },
+      { id: 3, name: 'Anche in lista normale', normalizedName: 'anche in lista normale', categoryId: 1, lastPriceCents: null, suggestedPriceCents: null },
+      { id: 4, name: 'Anche mio acquisto', normalizedName: 'anche mio acquisto', categoryId: 1, lastPriceCents: null, suggestedPriceCents: null },
+      { id: 5, name: 'Anche in un piatto', normalizedName: 'anche in un piatto', categoryId: 1, lastPriceCents: null, suggestedPriceCents: null },
+      { id: 6, name: 'Anche suggerito da me', normalizedName: 'anche suggerito da me', categoryId: 1, lastPriceCents: null, suggestedPriceCents: null },
+      { id: 7, name: 'Solo nel catalogo', normalizedName: 'solo nel catalogo', categoryId: 1, lastPriceCents: null, suggestedPriceCents: null },
+    ])
+    await db.supermarkets.bulkAdd([
+      { id: 1, name: 'Solo di Anna', normalizedName: 'solo di anna' },
+      { id: 2, name: 'Mio', normalizedName: 'mio' },
+      { id: 3, name: 'Di una mia lista', normalizedName: 'di una mia lista' },
+    ])
+    await db.shoppingLists.bulkAdd([
+      { id: 1, name: 'Normale', supermarketId: 3, sortOrder: 0, archivedAt: null, quickItemIds: [6] },
+      { id: 5, name: 'Condivisa', supermarketId: null, sortOrder: 1, archivedAt: null, shared: SHARED },
+    ])
+    await db.listItems.bulkAdd([
+      { id: 1, listId: 5, itemId: 1, quantity: 1, addedAt: 1 },
+      { id: 2, listId: 5, itemId: 3, quantity: 1, addedAt: 1 },
+      { id: 3, listId: 1, itemId: 3, quantity: 1, addedAt: 1 },
+    ])
+    await db.sessions.bulkAdd([
+      { id: 7, isoWeek: 'w', supermarketId: 1, listId: 5, startedAt: 1, finishedAt: 2, confirmedTotalCents: 1, buoniSpent: 0, buoniValueCents: 800, doneBy: 'anna' },
+      { id: 8, isoWeek: 'w', supermarketId: 2, listId: 1, startedAt: 3, finishedAt: 4, confirmedTotalCents: 1, buoniSpent: 0, buoniValueCents: 800 },
+      { id: 9, isoWeek: 'w', supermarketId: 2, listId: 5, startedAt: 5, finishedAt: 6, confirmedTotalCents: 1, buoniSpent: 0, buoniValueCents: 800, doneBy: 'anna' },
+    ])
+    await db.purchases.bulkAdd([
+      { sessionId: 7, itemId: 2, priceCents: 10, quantity: 1 },
+      { sessionId: 7, itemId: 4, priceCents: 10, quantity: 1 },
+      { sessionId: 8, itemId: 4, priceCents: 10, quantity: 1 },
+    ])
+    await db.dishes.add({ id: 1, name: 'Piatto', normalizedName: 'piatto' })
+    await db.dishIngredients.add({ id: 1, dishId: 1, itemId: 5 })
+    const exported = await exportData()
+    expect(exported.items.map((i) => i.id)).toEqual([3, 4, 5, 6, 7])
+    expect(exported.supermarkets.map((m) => m.id)).toEqual([2, 3])
+  })
+
   it('un backup con lastSha lo perde all’import: la prima sync dovrà scaricare', async () => {
     await seed()
     await shareList()

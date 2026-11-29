@@ -2,6 +2,14 @@ export type ChangelogEntry = { it: string[]; en: string[] }
 
 // Ordine: più recente in cima. Aggiungere una entry ad ogni nuova versione.
 export const changelog: Record<string, ChangelogEntry> = {
+  '1.4.11': {
+    it: [
+      'Sincronizzazione: meno richieste di "Rivedi e unisci" con le liste condivise. Gli articoli (e i supermercati) che esistono solo perché arrivano da una lista condivisa o dalla spesa di un altro non finiscono più nel backup personale: ogni dispositivo li riceve per conto suo e in momenti diversi, e bastava questo per far risultare diversi i backup. Quelli che usi anche tu restano',
+    ],
+    en: [
+      'Sync: fewer "Review and merge" prompts with shared lists. Items (and stores) that only exist because they come from a shared list or from someone else\'s shopping trip are no longer part of the personal backup: each device receives them on its own at different times, and that alone made the backups look different. The ones you also use yourself stay',
+    ],
+  },
   '1.4.10': {
     it: [
       'Sincronizzazione: "Applica unione" (e "Usa remoto", "Scarica da remoto" e il cambio di branch con il backup del locale) non resta più bloccato con l\'errore "GitHub: risposta incompleta". Il commit su GitHub veniva scritto ma l\'app non se ne accorgeva: il dispositivo restava com\'era, e alla sincronizzazione dopo ricompariva il conflitto da unire, ancora e ancora',

@@ -82,16 +82,38 @@ export async function exportData(): Promise<BackupData> {
   // risultare "diversi" i backup dei vari dispositivi (ognuno riceve i dati per conto suo, con id propri).
   const sharedListIds = new Set(shoppingLists.filter((l) => l.shared).map((l) => l.id))
   const foreignSessionIds = new Set(sessions.filter((s) => s.doneBy !== undefined).map((s) => s.id))
+  const ownListItems = listItems.filter((li) => !sharedListIds.has(li.listId))
+  const ownSessions = sessions.filter((s) => s.doneBy === undefined)
+  const ownPurchases = purchases.filter((p) => !foreignSessionIds.has(p.sessionId))
+
+  // Anche gli articoli e i supermercati che esistono SOLO per quei dati (una voce condivisa, la spesa di un altro)
+  // restano fuori: ogni dispositivo li crea per conto suo, in momenti diversi, e basterebbe questo per far risultare
+  // "diversi" i backup. Si ricreano dal repo alla sync. Restano se servono anche a qualcosa di mio.
+  const sharedItemIds = new Set([
+    ...listItems.filter((li) => sharedListIds.has(li.listId)).map((li) => li.itemId),
+    ...purchases.filter((p) => foreignSessionIds.has(p.sessionId)).map((p) => p.itemId),
+  ])
+  const ownItemIds = new Set([
+    ...ownListItems.map((li) => li.itemId),
+    ...ownPurchases.map((p) => p.itemId),
+    ...dishIngredients.map((di) => di.itemId),
+    ...shoppingLists.flatMap((l) => [...(l.quickItemIds ?? []), ...(l.usualItemIds ?? [])]),
+  ])
+  const sharedStoreIds = new Set(sessions.filter((s) => s.doneBy !== undefined).map((s) => s.supermarketId))
+  const ownStoreIds = new Set([
+    ...ownSessions.map((s) => s.supermarketId),
+    ...shoppingLists.map((l) => l.supermarketId).filter((id): id is number => id !== null),
+  ])
   return {
     version: BACKUP_VERSION,
     exportedAt: Date.now(),
     categories,
-    items,
-    supermarkets,
+    items: items.filter((i) => !sharedItemIds.has(i.id as number) || ownItemIds.has(i.id as number)),
+    supermarkets: supermarkets.filter((m) => !sharedStoreIds.has(m.id as number) || ownStoreIds.has(m.id as number)),
     weekBudgets,
-    listItems: listItems.filter((li) => !sharedListIds.has(li.listId)),
-    sessions: sessions.filter((s) => s.doneBy === undefined),
-    purchases: purchases.filter((p) => !foreignSessionIds.has(p.sessionId)),
+    listItems: ownListItems,
+    sessions: ownSessions,
+    purchases: ownPurchases,
     mealPlans,
     dishes,
     dishIngredients,

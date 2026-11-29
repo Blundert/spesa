@@ -478,6 +478,8 @@ Serve la sync del backup personale attiva (Sincronizzazione → Sync automatico)
 3. Se invece si cambia davvero qualcosa di personale su entrambi (es. una lista normale diversa) il conflitto compare ancora, con le scelte da fare in "Confronta e unisci"
 4. "Confronta e unisci" aperto a mano con dati uguali dice che non c'è niente da gestire
 5. Nel backup esportato non ci sono le voci delle liste condivise né le spese degli altri (si riconoscono dal campo `doneBy`)
+6. Articoli solo condivisi: con due dispositivi dello stesso account entrambi con la lista condivisa e il backup attivo, l'altra persona aggiunge una voce NUOVA (mai usata da te) e fa una spesa; mentre arrivano sui due dispositivi in momenti diversi, sincronizza il backup su uno e poi sull'altro: nessun "Rivedi e unisci" (l'articolo nuovo e il suo supermercato NON sono nel file di backup nel repo: controllare `spesa-db.json`). Se la voce viene aggiunta anche a una tua lista normale, o la compri tu, da quel momento è nel backup
+
 
 ### Flusso 52 — Condividere con un token inserito a mano (mobile e desktop)
 1. Con un token salvato PRIMA di "Collega GitHub" (campo Token scritto a mano, nessun "Collegato come @…" mai mostrato): "Modifica lista" → "Condivisione" mostra "Condividi con altre persone", non "collega prima GitHub"; lo stesso per "Aggiungi una lista condivisa"
