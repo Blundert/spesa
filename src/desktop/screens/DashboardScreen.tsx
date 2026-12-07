@@ -112,6 +112,10 @@ export function DashboardScreen() {
               value={`€ ${formatCents(s.totalCents)}`}
             />
             <StatCard
+              label={t('statistiche.outOfPocketTotal')}
+              value={`€ ${formatCents(s.outOfPocketCents)}`}
+            />
+            <StatCard
               label={t('statistiche.sessions')}
               value={String(s.sessionCount)}
             />

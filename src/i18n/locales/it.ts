@@ -624,6 +624,7 @@ export const it = {
     emptyBody: 'Fai la tua prima spesa per vedere i tuoi dati.',
     globalTitle: 'Riepilogo',
     totalSpent: 'Totale speso',
+    outOfPocketTotal: 'Speso di tasca tua',
     sessions: 'Sessioni',
     avgPerSession: 'Spesa media',
     favoriteSupermarket: 'Supermercato preferito',

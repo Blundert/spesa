@@ -626,6 +626,7 @@ export const en: typeof it = {
     emptyBody: 'Complete your first shopping session to see your data.',
     globalTitle: 'Overview',
     totalSpent: 'Total spent',
+    outOfPocketTotal: 'Spent out of pocket',
     sessions: 'Sessions',
     avgPerSession: 'Avg per session',
     favoriteSupermarket: 'Favourite supermarket',

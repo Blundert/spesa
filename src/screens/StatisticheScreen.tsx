@@ -134,6 +134,7 @@ export function StatisticheScreen() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <StatCell label={t('statistiche.totalSpent')} value={`€${formatCentsPlain(stats.totalCents)}`} big />
+              <StatCell label={t('statistiche.outOfPocketTotal')} value={`€${formatCentsPlain(stats.outOfPocketCents)}`} big />
               <StatCell label={t('statistiche.sessions')} value={String(stats.sessionCount)} />
               <StatCell label={t('statistiche.avgPerSession')} value={`€${formatCentsPlain(stats.avgCents)}`} />
               {stats.topSupermarketName && (

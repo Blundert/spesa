@@ -2,6 +2,14 @@ export type ChangelogEntry = { it: string[]; en: string[] }
 
 // Ordine: più recente in cima. Aggiungere una entry ad ogni nuova versione.
 export const changelog: Record<string, ChangelogEntry> = {
+  '1.7.0': {
+    it: [
+      'Statistiche: nuovo indicatore "Speso di tasca tua" con il totale del periodo, accanto al totale speso (Riepilogo su mobile, indicatori in alto nella Dashboard su desktop)',
+    ],
+    en: [
+      'Statistics: new "Spent out of pocket" indicator with the total for the period, next to the total spent (Summary on mobile, the indicators at the top of the Dashboard on desktop)',
+    ],
+  },
   '1.6.0': {
     it: [
       'Condivisione delle liste via GitHub ora è una funzione beta, spenta di default: si accende da Impostazioni → Funzioni beta. Da spenta non compaiono "Condividi", "Aggiungi una lista condivisa", lo stato di sync, l\'icona delle liste condivise e l\'avviso di spesa iniziata da altri, e niente si sincronizza (le liste già condivise restano sul dispositivo e riprendono a sincronizzarsi quando riaccendi la beta)',

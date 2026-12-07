@@ -558,3 +558,9 @@ Tutto è locale: nessun server. Il link ha la forma `https://<sito>/#l=…` (il 
 3. Accendi l'interruttore: senza ricaricare compaiono subito "Condividi", "Aggiungi una lista condivisa", icone e stato di sync; le liste già condivise si sincronizzano subito
 4. Spegni di nuovo: tutto sparisce e la sync si ferma. La sincronizzazione del backup (pagina Sincronizzazione) e la condivisione come testo/link (Flusso 59) funzionano a prescindere dall'interruttore
 5. Ricarica la pagina: la scelta resta. Il flag non finisce nel backup
+
+### Flusso 63 — Indicatore "Speso di tasca tua" nelle statistiche (mobile e desktop)
+1. Mobile (~390 px): Statistiche → Riepilogo: oltre a "Totale speso" c'è "Speso di tasca tua" con il totale del periodo scelto. Coincide con la riga "Di tasca tua" della scheda "Buoni pasto e di tasca tua" e, con totale = buoni coperti + di tasca, torna con "Totale speso"
+2. Desktop (~1280 px): Dashboard → in alto cinque indicatori (Totale speso, Speso di tasca tua, Sessioni, Spesa media, Supermercato preferito) sulla stessa riga, senza testo tagliato; a ~800 px vanno a capo senza sbordare
+3. Cambia il periodo: l'importo si aggiorna. Un periodo senza spese mostra la schermata vuota. Le spese di estranei (liste condivise) non contano
+4. Tutti i temi (anche Scuro): valori leggibili
