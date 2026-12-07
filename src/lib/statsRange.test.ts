@@ -4,7 +4,7 @@ import {
   setStatsRange,
   getCustomDateRange,
   setCustomDateRange,
-  currentMonthDateRange,
+  isValidCustomRange,
   todayDateString,
   rangeToTimestamps,
   DEFAULT_STATS_RANGE,
@@ -31,9 +31,22 @@ describe('getStatsRange / setStatsRange', () => {
     expect(getStatsRange()).toBe(DEFAULT_STATS_RANGE)
   })
 
+  it('il predefinito è il mese corrente', () => {
+    expect(DEFAULT_STATS_RANGE).toBe('month')
+  })
+
   it('restituisce la scelta salvata', () => {
-    setStatsRange('3m')
-    expect(getStatsRange()).toBe('3m')
+    for (const r of ['month', 'year', 'custom'] as const) {
+      setStatsRange(r)
+      expect(getStatsRange()).toBe(r)
+    }
+  })
+
+  it('una scelta salvata dai vecchi preimpostati torna al predefinito', () => {
+    for (const old of ['7d', '30d', '3m', '6m', 'all']) {
+      store.set('statsRange', old)
+      expect(getStatsRange()).toBe(DEFAULT_STATS_RANGE)
+    }
   })
 
   it('ignora un valore salvato non valido', () => {
@@ -48,9 +61,9 @@ describe('intervallo personalizzato', () => {
     vi.setSystemTime(new Date(2026, 5, 17, 15, 30))
   })
 
-  it('senza scelta parte e finisce oggi', () => {
+  it('senza scelta va dal primo del mese a oggi', () => {
     expect(todayDateString()).toBe('2026-06-17')
-    expect(getCustomDateRange()).toEqual({ from: '2026-06-17', to: '2026-06-17' })
+    expect(getCustomDateRange()).toEqual({ from: '2026-06-01', to: '2026-06-17' })
   })
 
   it('restituisce quello salvato', () => {
@@ -58,8 +71,12 @@ describe('intervallo personalizzato', () => {
     expect(getCustomDateRange()).toEqual({ from: '2026-05-01', to: '2026-05-31' })
   })
 
-  it('"mese corrente" va dal primo del mese a oggi', () => {
-    expect(currentMonthDateRange()).toEqual({ from: '2026-06-01', to: '2026-06-17' })
+  it('valida l\'intervallo: due date, la prima non dopo la seconda', () => {
+    expect(isValidCustomRange({ from: '2026-05-01', to: '2026-05-31' })).toBe(true)
+    expect(isValidCustomRange({ from: '2026-05-10', to: '2026-05-10' })).toBe(true)
+    expect(isValidCustomRange({ from: '2026-05-11', to: '2026-05-10' })).toBe(false)
+    expect(isValidCustomRange({ from: '', to: '2026-05-10' })).toBe(false)
+    expect(isValidCustomRange({ from: '2026-05-10', to: '' })).toBe(false)
   })
 })
 
@@ -70,10 +87,6 @@ describe('rangeToTimestamps', () => {
     vi.useFakeTimers()
   })
 
-  it('"tutto" non ha limiti', () => {
-    expect(rangeToTimestamps('all', custom)).toEqual({ fromTs: null, toTs: null })
-  })
-
   it('personalizzato: dall\'inizio del primo giorno alla fine dell\'ultimo', () => {
     expect(rangeToTimestamps('custom', custom)).toEqual({
       fromTs: new Date(2026, 4, 1, 0, 0, 0, 0).getTime(),
@@ -81,26 +94,27 @@ describe('rangeToTimestamps', () => {
     })
   })
 
-  it('preimpostati: dalla mezzanotte locale di N giorni fa, senza limite finale', () => {
+  it('mese corrente: dalla mezzanotte locale del primo del mese, senza limite finale', () => {
     vi.setSystemTime(new Date(2026, 5, 17, 15, 30))
-    expect(rangeToTimestamps('7d', custom)).toEqual({ fromTs: new Date(2026, 5, 10).getTime(), toTs: null })
-    expect(rangeToTimestamps('30d', custom).fromTs).toBe(new Date(2026, 4, 18).getTime())
-    expect(rangeToTimestamps('3m', custom).fromTs).toBe(new Date(2026, 2, 19).getTime())
-    expect(rangeToTimestamps('6m', custom).fromTs).toBe(new Date(2025, 11, 19).getTime())
+    expect(rangeToTimestamps('month', custom)).toEqual({ fromTs: new Date(2026, 5, 1).getTime(), toTs: null })
+  })
+
+  it('anno corrente: dalla mezzanotte locale del 1° gennaio, senza limite finale', () => {
+    vi.setSystemTime(new Date(2026, 5, 17, 15, 30))
+    expect(rangeToTimestamps('year', custom)).toEqual({ fromTs: new Date(2026, 0, 1).getTime(), toTs: null })
   })
 
   it('il valore è stabile durante la giornata: è nella chiave della query e non deve cambiare a ogni render', () => {
     vi.setSystemTime(new Date(2026, 5, 17, 0, 0, 1))
-    const early = rangeToTimestamps('30d', custom).fromTs
+    const early = rangeToTimestamps('month', custom).fromTs
     vi.setSystemTime(new Date(2026, 5, 17, 23, 59, 59))
-    expect(rangeToTimestamps('30d', custom).fromTs).toBe(early)
+    expect(rangeToTimestamps('month', custom).fromTs).toBe(early)
   })
 
-  it('il giorno dopo la finestra scorre di un giorno', () => {
-    vi.setSystemTime(new Date(2026, 5, 17, 12))
-    const today = rangeToTimestamps('7d', custom).fromTs
-    vi.setSystemTime(new Date(2026, 5, 18, 12))
-    expect(rangeToTimestamps('7d', custom).fromTs).toBe(new Date(2026, 5, 11).getTime())
-    expect(today).toBe(new Date(2026, 5, 10).getTime())
+  it('il primo del mese successivo il mese riparte', () => {
+    vi.setSystemTime(new Date(2026, 5, 30, 12))
+    expect(rangeToTimestamps('month', custom).fromTs).toBe(new Date(2026, 5, 1).getTime())
+    vi.setSystemTime(new Date(2026, 6, 1, 12))
+    expect(rangeToTimestamps('month', custom).fromTs).toBe(new Date(2026, 6, 1).getTime())
   })
 })

@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { db } from '../db'
 import {
-  rangeToFromTs,
   getSupermarketStats,
   getDayOfWeekPattern,
   getCategoryEvolution,
@@ -48,17 +47,6 @@ beforeEach(async () => {
   ])
 })
 
-describe('rangeToFromTs', () => {
-  it('null = tutto lo storico', () => {
-    expect(rangeToFromTs(NOW_WEEK, null)).toBeNull()
-  })
-
-  it('include la settimana corrente e le N-1 precedenti', () => {
-    expect(rangeToFromTs(NOW_WEEK, 1)).toBe(Date.UTC(2026, 5, 22))
-    expect(rangeToFromTs(NOW_WEEK, 4)).toBe(Date.UTC(2026, 5, 1))
-  })
-})
-
 describe('spese di estranei (liste condivise)', () => {
   it('non entrano nelle statistiche per supermercato', async () => {
     await db.sessions.clear()
@@ -67,14 +55,14 @@ describe('spese di estranei (liste condivise)', () => {
     await db.supermarkets.add({ id: 1, name: 'Coop', normalizedName: 'coop' })
     await addSession({ startedAt: day(15), confirmedTotalCents: 1000 })
     await addSession({ startedAt: day(16), confirmedTotalCents: 7000, doneBy: 'luca', uncounted: true })
-    const [coop] = await getSupermarketStats(null)
+    const [coop] = await getSupermarketStats(null, null)
     expect(coop).toMatchObject({ sessionCount: 1, totalCents: 1000 })
   })
 })
 
 describe('getSupermarketStats', () => {
   it('vuoto senza sessioni', async () => {
-    expect(await getSupermarketStats(null)).toEqual([])
+    expect(await getSupermarketStats(null, null)).toEqual([])
   })
 
   it('aggrega per supermercato, ordina per totale e ignora quelli senza spese', async () => {
@@ -88,7 +76,7 @@ describe('getSupermarketStats', () => {
     // Spesa non conclusa: non conta
     await addSession({ startedAt: day(8), finishedAt: null, confirmedTotalCents: 9999 })
 
-    const stats = await getSupermarketStats(null)
+    const stats = await getSupermarketStats(null, null)
     expect(stats.map((s) => s.name)).toEqual(['Lidl', 'Coop'])
     expect(stats[0]).toMatchObject({ sessionCount: 1, totalCents: 5000, avgCents: 5000, lastVisitTs: day(9) })
     expect(stats[1]).toMatchObject({ sessionCount: 3, totalCents: 3300, avgCents: 1100, lastVisitTs: day(22) })
@@ -97,7 +85,7 @@ describe('getSupermarketStats', () => {
   it('rispetta il filtro fromTs', async () => {
     await addSession({ startedAt: day(2), confirmedTotalCents: 1000 })
     await addSession({ startedAt: day(20), confirmedTotalCents: 2000 })
-    const stats = await getSupermarketStats(day(10))
+    const stats = await getSupermarketStats(day(10), null)
     expect(stats).toHaveLength(1)
     expect(stats[0].totalCents).toBe(2000)
   })
@@ -109,7 +97,7 @@ describe('getDayOfWeekPattern', () => {
     await addSession({ startedAt: day(22, 15) }) // lunedì
     await addSession({ startedAt: day(28) }) // domenica
     await addSession({ startedAt: day(24), finishedAt: null }) // in corso: ignorata
-    const p = await getDayOfWeekPattern(null)
+    const p = await getDayOfWeekPattern(null, null)
     expect(p).toHaveLength(7)
     expect(p.map((d) => d.sessionCount)).toEqual([2, 0, 0, 0, 0, 0, 1])
     expect(p.map((d) => d.dayIndex)).toEqual([0, 1, 2, 3, 4, 5, 6])
@@ -118,14 +106,14 @@ describe('getDayOfWeekPattern', () => {
   it('rispetta il filtro fromTs', async () => {
     await addSession({ startedAt: day(1) })
     await addSession({ startedAt: day(22) })
-    const p = await getDayOfWeekPattern(day(15))
+    const p = await getDayOfWeekPattern(day(15), null)
     expect(p.reduce((n, d) => n + d.sessionCount, 0)).toBe(1)
   })
 })
 
 describe('getCategoryEvolution', () => {
   it('vuoto senza acquisti', async () => {
-    expect(await getCategoryEvolution(NOW_WEEK, 0, null)).toEqual([])
+    expect(await getCategoryEvolution(NOW_WEEK, 0, null, null)).toEqual([])
   })
 
   it('totali per categoria e settimana, riempie le settimane vuote fino a quella corrente', async () => {
@@ -149,7 +137,7 @@ describe('getCategoryEvolution', () => {
     // articolo sconosciuto → categoria di ripiego
     await addPurchase(b, 99, 10)
 
-    const rows = await getCategoryEvolution(NOW_WEEK, 0, null)
+    const rows = await getCategoryEvolution(NOW_WEEK, 0, null, null)
     expect(rows.map((r) => r.weekKey)).toEqual([
       '2026-06-01',
       '2026-06-08',
@@ -164,7 +152,7 @@ describe('getCategoryEvolution', () => {
 
 describe('getBudgetEfficiency', () => {
   it('vuoto senza spese concluse', async () => {
-    expect(await getBudgetEfficiency(NOW_WEEK, 0, null)).toEqual([])
+    expect(await getBudgetEfficiency(NOW_WEEK, 0, null, null)).toEqual([])
   })
 
   it('separa buoni e di tasca, limita i buoni al totale e riempie le settimane vuote', async () => {
@@ -174,7 +162,7 @@ describe('getBudgetEfficiency', () => {
     const s = await addSession({ startedAt: day(23), buoniSpent: 3 })
     await addPurchase(s, 1, 500, 2)
 
-    const rows = await getBudgetEfficiency(NOW_WEEK, 0, null)
+    const rows = await getBudgetEfficiency(NOW_WEEK, 0, null, null)
     expect(rows.map((r) => r.weekKey)).toEqual(['2026-06-01', '2026-06-08', '2026-06-15', '2026-06-22'])
     expect(rows[0]).toEqual({
       weekKey: '2026-06-01',
@@ -196,8 +184,35 @@ describe('getBudgetEfficiency', () => {
   it('rispetta il filtro fromTs', async () => {
     await addSession({ startedAt: day(2), confirmedTotalCents: 1000 })
     await addSession({ startedAt: day(23), confirmedTotalCents: 2000 })
-    const rows = await getBudgetEfficiency(NOW_WEEK, 0, day(15))
+    const rows = await getBudgetEfficiency(NOW_WEEK, 0, day(15), null)
     expect(rows).toHaveLength(1)
     expect(rows[0].totalCents).toBe(2000)
+  })
+})
+
+describe('filtro toTs (periodo che finisce prima di oggi)', () => {
+  it('supermercati e giorni contano solo fino a toTs, estremo incluso', async () => {
+    await addSession({ startedAt: day(2), confirmedTotalCents: 1000 })
+    await addSession({ startedAt: day(10), confirmedTotalCents: 2000 })
+    await addSession({ startedAt: day(20), confirmedTotalCents: 4000 })
+    expect((await getSupermarketStats(null, day(10)))[0].totalCents).toBe(3000)
+    expect((await getSupermarketStats(day(3), day(10)))[0].totalCents).toBe(2000)
+    const p = await getDayOfWeekPattern(day(3), day(10))
+    expect(p.reduce((n, d) => n + d.sessionCount, 0)).toBe(1)
+  })
+
+  it('evoluzione per categoria e budget si fermano alla settimana di toTs, non a quella corrente', async () => {
+    await db.categories.add({ id: 1, name: 'Frigo' } as never)
+    await db.items.add({ id: 1, name: 'Latte', categoryId: 1 } as never)
+    const a = await addSession({ startedAt: day(2), confirmedTotalCents: 1000 })
+    await addPurchase(a, 1, 100)
+    const b = await addSession({ startedAt: day(23), confirmedTotalCents: 2000 })
+    await addPurchase(b, 1, 200)
+
+    const evo = await getCategoryEvolution(NOW_WEEK, 0, null, day(10))
+    expect(evo.map((r) => r.weekKey)).toEqual(['2026-06-01', '2026-06-08'])
+    const eff = await getBudgetEfficiency(NOW_WEEK, 0, null, day(10))
+    expect(eff.map((r) => r.weekKey)).toEqual(['2026-06-01', '2026-06-08'])
+    expect(eff[0].totalCents).toBe(1000)
   })
 })

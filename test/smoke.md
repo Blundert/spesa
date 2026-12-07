@@ -64,26 +64,25 @@
 4. Torna su Impostazioni → reimposta il giorno di inizio su "Lun"
 5. Verifica che i giorni nella schermata Pasti tornino a LUN→DOM
 
-### Flusso 9 — Grafico andamento Statistiche e selettore range
-1. Con almeno due sessioni di spesa completate (anche in settimane diverse), naviga su Statistiche
-2. Verifica che il selettore range sia visibile sopra il riepilogo con le chip: "7 giorni", "30 giorni", "3 mesi", "6 mesi", "Tutto", "Personalizzato"
-3. Il default è "30 giorni" (chip evidenziata in nero)
-4. Nella sezione "ANDAMENTO" verifica che il grafico mostri barre per le settimane con spesa
-5. Ogni barra deve avere: l'importo (€XX) sopra la barra e la data in formato "G/M" sotto
-6. Le barre vuote (settimane senza spesa) devono essere basse e grigie; le settimane iniziali vuote non vengono mostrate
-7. Seleziona "Tutto" → il grafico mostra tutte le settimane dalla prima sessione a oggi e i totali crescono
-8. Seleziona "7 giorni" → solo le sessioni degli ultimi 7 giorni
-9. Se hai cambiato il giorno di inizio settimana nelle Impostazioni, le barre devono essere posizionate in base al nuovo giorno di inizio (non al vecchio)
+### Flusso 9 — Grafico andamento Statistiche e filtro del periodo (mobile e desktop)
+1. Con almeno due sessioni di spesa completate (anche in mesi e anni diversi), naviga su Statistiche (mobile ~390 px)
+2. Sopra il riepilogo ci sono tre chip: "Mese corrente", "Anno corrente", "Libero". Il default è "Mese corrente" (chip evidenziata in nero); dopo la prima volta resta quella scelta anche ricaricando
+3. Nella sezione "ANDAMENTO" verifica che il grafico mostri barre per le settimane con spesa
+4. Ogni barra deve avere: l'importo (€XX) sopra la barra e la data in formato "G/M" sotto
+5. Le barre vuote (settimane senza spesa) devono essere basse e grigie; le settimane iniziali vuote non vengono mostrate
+6. Seleziona "Anno corrente" → riepilogo e grafico considerano tutte le spese dal 1° gennaio a oggi; "Mese corrente" → solo quelle dal 1° del mese (una spesa dell'ultimo giorno del mese scorso non compare, una del 1° sì)
+7. Se hai cambiato il giorno di inizio settimana nelle Impostazioni, le barre devono essere posizionate in base al nuovo giorno di inizio (non al vecchio)
+8. Una scelta salvata da una versione precedente (es. "30 giorni") non rompe niente: all'avvio si apre su "Mese corrente"
+9. Desktop (~1280 px): Dashboard e Statistiche hanno in alto a destra lo stesso filtro (Mese corrente / Anno corrente / Libero) e mostrano gli stessi totali dell'interfaccia mobile per lo stesso periodo; la scelta è condivisa tra le due pagine e con il mobile
 
-### Flusso 10 — Statistiche: range di date personalizzato e "Mese corrente"
-1. Su Statistiche, tocca la chip "Personalizzato" → si apre un bottom sheet "Intervallo personalizzato" con un bottone "Mese corrente" e due campi data "Da"/"A" (precompilati a oggi)
-2. Tocca "Mese corrente" → verifica che lo sheet si chiuda subito e che la chip mostri l'intervallo dal 1° del mese a oggi (es. "1 ago – 8 ago")
-3. Verifica che il grafico "ANDAMENTO" e il riepilogo si aggiornino di conseguenza
-4. Ricarica la pagina → verifica che il range personalizzato applicato persista
-5. Riapri la chip "Personalizzato" → cambia manualmente "Da" e "A" a un intervallo completamente nel passato (es. un mese intero precedente) → tocca "Applica"
-6. Verifica che il grafico "ANDAMENTO" si fermi alla settimana del campo "A" (non si estenda fino a oggi) e che il riepilogo mostri solo le sessioni in quell'intervallo
-7. Verifica che il campo "A" non permetta di selezionare una data futura (max = oggi) e che "Da" non possa superare "A"
-8. Seleziona di nuovo un preset (es. "30 giorni") → verifica che la chip "Personalizzato" torni all'etichetta generica "Personalizzato" (non mostri più le date)
+### Flusso 10 — Statistiche: periodo libero con due date (mobile e desktop)
+1. Mobile: tocca la chip "Libero" → si apre un bottom sheet "Intervallo libero" con due campi data "Da"/"A" (precompilati dal 1° del mese a oggi) e "Applica"
+2. Cambia le date e tocca "Applica" → lo sheet si chiude e la chip mostra l'intervallo (es. "1 giu – 15 lug"); riepilogo e grafico "ANDAMENTO" si aggiornano
+3. Ricarica la pagina → l'intervallo applicato persiste
+4. Scegli un intervallo completamente nel passato → il grafico si ferma alla settimana del campo "A" (non si estende fino a oggi) e il riepilogo mostra solo le sessioni in quell'intervallo
+5. "A" non permette date future (max = oggi), "Da" non può superare "A"; con "Da" > "A" il pulsante "Applica" è disabile
+6. Seleziona "Mese corrente" o "Anno corrente" → la chip "Libero" torna all'etichetta generica (senza date)
+7. Desktop: "Libero" mostra accanto al filtro i campi "Da" e "A" (precompilati con l'ultimo intervallo, o dal 1° del mese a oggi); ogni data valida si applica subito. Su Statistiche i grafici (giorni, copertura buoni, categorie, supermercati) si fermano alla fine dell'intervallo, non a oggi. Finestra ~800 px: il filtro va a capo senza sbordare. Tutti i temi: campi leggibili
 
 ### Flusso 11 — Modifica sessione di spesa dallo storico
 1. Con almeno una sessione di spesa completata, naviga su Storico
@@ -221,11 +220,11 @@ Nota: il service worker è attivo solo in build di produzione (`npm run build` +
 5. Apri una spesa, modifica i buoni dal dettaglio → tornando allo Storico la riga è aggiornata
 
 ### Flusso 26 — Statistiche: buoni pasto e di tasca tua
-1. Vai su Statistiche → filtro "Tutto" → sotto "Riepilogo" c'è la card "Buoni pasto e di tasca tua"
+1. Vai su Statistiche → filtro "Anno corrente" (con spese concluse quest'anno) → sotto "Riepilogo" c'è la card "Buoni pasto e di tasca tua"
 2. La barra è divisa in grigio (coperto dai buoni) e scuro (di tasca tua) in proporzione; sotto, le due voci con importo e percentuale (le percentuali sommano a 100%) e "Buoni usati"
 3. Verifica i conti: "Coperto dai buoni" + "Di tasca tua" = "Totale speso" del Riepilogo
 4. Una spesa con più buoni del totale (es. €10,00 con 3 buoni da €8,00) conta €10,00 come coperto e €0 di tasca tua (mai negativo)
-5. Cambia filtro (7 giorni, 30 giorni, Personalizzato) → la card segue il periodo; in un periodo senza spese la card non compare
+5. Cambia filtro (Mese corrente, Anno corrente, Libero) → la card segue il periodo; in un periodo senza spese la card non compare
 
 ### Flusso 27 — Navigazione: Lista e Pasti, pill, menu e frecce
 1. Apri l'app → si apre la Lista; in alto "Lista" scuro e "Pasti" grigio. Visita http://localhost:5173/lista → reindirizza a `/`
@@ -277,7 +276,7 @@ Nota: il service worker è attivo solo in build di produzione (`npm run build` +
 
 ### Flusso 32 — Versione desktop (viewport ≥ 768 px)
 1. Apri l'app con la finestra larga almeno 768 px → menu laterale fisso a sinistra (Dashboard, Statistiche, Catalogo, Storico, Impostazioni), nessuna bottom bar. Con la finestra stretta (< 768 px, poi ricarica) torna l'app mobile identica a prima
-2. Dashboard → a tutta larghezza accanto al menu, scroll interno nell'area contenuto; 4 card (Totale speso, Sessioni, Spesa media, Supermercato preferito), grafico "Andamento spesa settimanale" con due linee (totale e di tasca), torta categorie e barre supermercati. Cambia l'intervallo (4 sett. / 12 sett. / 6 mesi / 1 anno / Tutto) → i numeri e i grafici si aggiornano. Senza spese concluse nel periodo → messaggio "Nessuna sessione completata…"
+2. Dashboard → a tutta larghezza accanto al menu, scroll interno nell'area contenuto; 5 card (Totale speso, Speso di tasca tua, Sessioni, Spesa media, Supermercato preferito), grafico "Andamento spesa settimanale" con due linee (totale e di tasca), torta categorie e barre supermercati. Cambia il periodo (Mese corrente / Anno corrente / Libero con due date) → i numeri e i grafici si aggiornano. Senza spese concluse nel periodo → messaggio "Nessuna sessione completata…"
 3. Statistiche → spese per giorno della settimana (lun…dom), copertura buoni (buoni + di tasca impilati), evoluzione categorie (le 6 principali più "Altre", legenda sotto il grafico) e tabella dettaglio supermercati con data ultima visita nel formato dell'app
 4. Catalogo → colonna categorie con conteggi (clic su una categoria filtra, "Tutte" li mostra tutti), elenco articoli in ordine alfabetico con categoria e ultimo prezzo, ricerca per nome; con filtro senza risultati → "Nessun articolo trovato."
 5. Storico → tabella delle spese (data, supermercato, lista, buoni, di tasca, totale); filtro per supermercato e intervallo date (inclusi gli estremi); "Azzera filtri" li toglie; una spesa in corso mostra "In corso" al posto del totale
@@ -310,8 +309,8 @@ Nota: il service worker è attivo solo in build di produzione (`npm run build` +
 8. A 768 px e 800 px ogni pagina è utilizzabile: spaziature ridotte, tabelle che scorrono di lato, griglia dei pasti tutta visibile (Sab → Ven)
 
 ### Flusso 35 — Statistiche mobile non resta sul caricamento
-1. Menu → Statistiche con l'intervallo "30 giorni" (quello predefinito) e dei dati → la pagina mostra subito Riepilogo, Buoni pasto e Andamento; non resta mai ferma sulla scritta "Conferma" al centro
-2. Tocca "7 giorni", "3 mesi", "6 mesi", "Tutto", poi di nuovo "30 giorni" → ogni volta i numeri si aggiornano (i totali crescono passando da 7 giorni a 6 mesi) senza restare sul caricamento
+1. Menu → Statistiche con il periodo "Mese corrente" (quello predefinito) e dei dati → la pagina mostra subito Riepilogo, Buoni pasto e Andamento; non resta mai ferma sulla scritta "Conferma" al centro
+2. Tocca "Anno corrente", "Libero" (applica un intervallo), poi di nuovo "Mese corrente" → ogni volta i numeri si aggiornano (i totali crescono passando da mese ad anno) senza restare sul caricamento
 3. Lascia la pagina aperta e riaprila dopo la mezzanotte: l'intervallo "N giorni" parte dalla mezzanotte di N giorni fa (cambia solo al cambio di giorno)
 4. Su desktop (finestra larga) apri Statistiche, restringi sotto i 768 px: la pagina mobile Statistiche si apre e mostra i dati
 

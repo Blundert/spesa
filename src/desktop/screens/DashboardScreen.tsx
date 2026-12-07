@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ResponsiveContainer,
@@ -18,7 +17,8 @@ import {
 import { StatCard } from '../components/StatCard'
 import { PageHeader, SectionTitle } from '../components/PageHeader'
 import { RangeSelector } from '../components/RangeSelector'
-import { useDesktopStats, type DesktopRange } from '../../hooks/useDesktopStats'
+import { useDesktopStats } from '../../hooks/useDesktopStats'
+import { useStatsRange } from '../../hooks/useStatsRange'
 import { formatCents } from '../../lib/money'
 import { formatWeekLabelWithYear } from '../../lib/date'
 import { CHART, seriesColor } from '../chartColors'
@@ -57,8 +57,8 @@ function EuroTooltip({ active, payload, label }: CustomTooltipProps) {
 
 export function DashboardScreen() {
   const { t } = useTranslation()
-  const [range, setRange] = useState<DesktopRange>(12)
-  const { stats, supermarketStats, budgetEfficiency } = useDesktopStats(range)
+  const { range, custom, fromTs, toTs, select, applyCustom } = useStatsRange()
+  const { stats, supermarketStats, budgetEfficiency } = useDesktopStats(fromTs, toTs)
 
   const s = stats.data
   const sm = supermarketStats.data ?? []
@@ -96,7 +96,7 @@ export function DashboardScreen() {
       <PageHeader
         title={t('desktop.dashboard.title')}
         subtitle={t('desktop.dashboard.subtitle')}
-        right={<RangeSelector value={range} onChange={setRange} />}
+        right={<RangeSelector range={range} custom={custom} onSelect={select} onApplyCustom={applyCustom} />}
       />
 
       {isEmpty ? (

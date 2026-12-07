@@ -27,12 +27,21 @@ function shiftWeekKey(weekKey: string, delta: number): string {
   return `${yr}-${mo}-${dy}`
 }
 
-/** Sessioni concluse, opzionalmente da `fromTs` in poi. */
-function finishedSince(sessions: Session[], fromTs: number | null): Session[] {
+/** Sessioni concluse, opzionalmente da `fromTs` a `toTs` (estremi inclusi). */
+function finishedBetween(sessions: Session[], fromTs: number | null, toTs: number | null): Session[] {
   // Le spese di estranei (liste condivise) non entrano nelle statistiche.
   return sessions.filter(
-    (s) => s.finishedAt !== null && !s.uncounted && (fromTs === null || s.startedAt >= fromTs),
+    (s) =>
+      s.finishedAt !== null &&
+      !s.uncounted &&
+      (fromTs === null || s.startedAt >= fromTs) &&
+      (toTs === null || s.startedAt <= toTs),
   )
+}
+
+/** Ultima settimana da mostrare: quella di `toTs` se il periodo finisce prima di oggi, altrimenti la corrente. */
+function lastWeekOf(currentWeekKey: string, weekStartDay: number, toTs: number | null): string {
+  return toTs === null ? currentWeekKey : sessionWeekKey(toTs, weekStartDay)
 }
 
 /** Totale calcolato dagli acquisti, per sessione. */
@@ -87,30 +96,19 @@ export interface BudgetEfficiencyResult {
 }
 
 // ---------------------------------------------------------------------------
-// fromTs helper: converts a "range in weeks" to a start timestamp
-// ---------------------------------------------------------------------------
-
-export function rangeToFromTs(currentWeekKey: string, rangeWeeks: number | null): number | null {
-  if (rangeWeeks === null) return null
-  const [y, m, d] = currentWeekKey.split('-').map(Number)
-  const start = new Date(Date.UTC(y, m - 1, d))
-  start.setUTCDate(start.getUTCDate() - (rangeWeeks - 1) * 7)
-  return start.getTime()
-}
-
-// ---------------------------------------------------------------------------
 // getSupermarketStats
 // ---------------------------------------------------------------------------
 
 export async function getSupermarketStats(
   fromTs: number | null,
+  toTs: number | null,
 ): Promise<SupermarketStat[]> {
   const [sessions, supermarkets] = await Promise.all([
     db.sessions.toArray(),
     db.supermarkets.toArray(),
   ])
 
-  const finished = finishedSince(sessions, fromTs)
+  const finished = finishedBetween(sessions, fromTs, toTs)
 
   const totals = purchaseTotals(await db.purchases.toArray())
 
@@ -151,9 +149,10 @@ export async function getSupermarketStats(
 
 export async function getDayOfWeekPattern(
   fromTs: number | null,
+  toTs: number | null,
 ): Promise<DayPattern[]> {
   const sessions = await db.sessions.toArray()
-  const finished = finishedSince(sessions, fromTs)
+  const finished = finishedBetween(sessions, fromTs, toTs)
 
   const counts = new Array<number>(7).fill(0)
   for (const s of finished) {
@@ -174,6 +173,7 @@ export async function getCategoryEvolution(
   currentWeekKey: string,
   weekStartDay: number,
   fromTs: number | null,
+  toTs: number | null,
 ): Promise<CategoryEvolutionRow[]> {
   const [sessions, purchases, items, categories] = await Promise.all([
     db.sessions.toArray(),
@@ -182,7 +182,7 @@ export async function getCategoryEvolution(
     db.categories.toArray(),
   ])
 
-  const finished = finishedSince(sessions, fromTs)
+  const finished = finishedBetween(sessions, fromTs, toTs)
   const sessionStart = new Map(finished.map((s) => [s.id!, s.startedAt]))
 
   const itemCatMap = new Map<number, number>()
@@ -208,7 +208,8 @@ export async function getCategoryEvolution(
   const firstWeek = allWeeks[0]
   const rows: CategoryEvolutionRow[] = []
   let wk = firstWeek
-  while (wk <= currentWeekKey) {
+  const lastWeek = lastWeekOf(currentWeekKey, weekStartDay, toTs)
+  while (wk <= lastWeek) {
     const cm = weekCatMap.get(wk) ?? new Map()
     const categories: Record<string, number> = {}
     for (const [name, cents] of cm) categories[name] = cents
@@ -227,9 +228,10 @@ export async function getBudgetEfficiency(
   currentWeekKey: string,
   weekStartDay: number,
   fromTs: number | null,
+  toTs: number | null,
 ): Promise<WeeklyBudgetRow[]> {
   const sessions = await db.sessions.toArray()
-  const finished = finishedSince(sessions, fromTs)
+  const finished = finishedBetween(sessions, fromTs, toTs)
 
   const totals = purchaseTotals(await db.purchases.toArray())
 
@@ -253,7 +255,8 @@ export async function getBudgetEfficiency(
   const firstWeek = allWeekKeys[0]
   const rows: WeeklyBudgetRow[] = []
   let wk = firstWeek
-  while (wk <= currentWeekKey) {
+  const lastWeek = lastWeekOf(currentWeekKey, weekStartDay, toTs)
+  while (wk <= lastWeek) {
     const agg = weekMap.get(wk) ?? { totalCents: 0, buoniCoveredCents: 0 }
     const outOfPocketCents = Math.max(0, agg.totalCents - agg.buoniCoveredCents)
     rows.push({

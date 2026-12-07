@@ -5,32 +5,21 @@ import { formatShortDate } from '../lib/date'
 import { categoryLabel } from '../i18n'
 import { useCategories } from '../hooks/useItems'
 import { useStats } from '../hooks/useStats'
-import {
-  type StatsRange,
-  type CustomDateRange,
-  getStatsRange,
-  setStatsRange,
-  getCustomDateRange,
-  setCustomDateRange,
-  currentMonthDateRange,
-  todayDateString,
-  rangeToTimestamps,
-} from '../lib/statsRange'
+import { useStatsRange } from '../hooks/useStatsRange'
+import { type StatsRange, isValidCustomRange, todayDateString } from '../lib/statsRange'
 import { BottomSheet } from '../components/BottomSheet'
 import { BackButton } from '../components/BackButton'
 
-const PRESET_RANGES: StatsRange[] = ['7d', '30d', '3m', '6m', 'all']
+const PRESET_RANGES: StatsRange[] = ['month', 'year']
 
 export function StatisticheScreen() {
   const { t } = useTranslation()
 
-  const [range, setRangeState] = useState<StatsRange>(() => getStatsRange())
-  const [customRange, setCustomRangeState] = useState<CustomDateRange>(() => getCustomDateRange())
+  const { range, custom: customRange, fromTs, toTs, select, applyCustom } = useStatsRange()
   const [customOpen, setCustomOpen] = useState(false)
   const [draftFrom, setDraftFrom] = useState('')
   const [draftTo, setDraftTo] = useState('')
 
-  const { fromTs, toTs } = rangeToTimestamps(range, customRange)
   const { data: stats, isLoading } = useStats(fromTs, toTs)
   const { data: categories = [] } = useCategories()
 
@@ -44,31 +33,19 @@ export function StatisticheScreen() {
       setDraftTo(customRange.to)
       setCustomOpen(true)
     } else {
-      setStatsRange(r)
-      setRangeState(r)
+      select(r)
     }
   }
 
-  function applyCustomRange(next: CustomDateRange) {
-    setCustomDateRange(next)
-    setCustomRangeState(next)
-    setStatsRange('custom')
-    setRangeState('custom')
-    setCustomOpen(false)
-  }
-
-  function handleCurrentMonth() {
-    applyCustomRange(currentMonthDateRange())
-  }
-
   function handleCustomApply() {
-    if (!draftFrom || !draftTo || draftFrom > draftTo) return
-    applyCustomRange({ from: draftFrom, to: draftTo })
+    if (!isValidCustomRange({ from: draftFrom, to: draftTo })) return
+    applyCustom({ from: draftFrom, to: draftTo })
+    setCustomOpen(false)
   }
 
   function rangeLabel(r: StatsRange): string {
     if (r !== 'custom') return t(`statistiche.range.${r}`)
-    if (range !== 'custom' || fromTs === null || toTs === null) return t('statistiche.range.customLabel')
+    if (range !== 'custom' || toTs === null) return t('statistiche.range.customLabel')
     return `${formatShortDate(fromTs)} – ${formatShortDate(toTs)}`
   }
 
@@ -209,12 +186,6 @@ export function StatisticheScreen() {
         <div className="text-[20px] font-normal text-t-fg px-0.5 pb-[14px]">
           {t('statistiche.range.customTitle')}
         </div>
-        <button
-          onClick={handleCurrentMonth}
-          className="w-full mb-4 py-[13px] rounded-[14px] text-[15px] font-normal text-t-fg bg-t-surface2 active:bg-t-line"
-        >
-          {t('statistiche.range.currentMonth')}
-        </button>
         <div className="flex items-center gap-3 mb-4">
           <div className="flex-1">
             <div className="text-[11px] text-t-muted mb-1 px-0.5">{t('statistiche.range.from')}</div>
@@ -244,7 +215,7 @@ export function StatisticheScreen() {
         </div>
         <button
           onClick={handleCustomApply}
-          disabled={!draftFrom || !draftTo || draftFrom > draftTo}
+          disabled={!isValidCustomRange({ from: draftFrom, to: draftTo })}
           className="w-full py-[15px] rounded-[16px] text-[16px] font-normal text-t-on disabled:opacity-40"
           style={{ background: 'var(--t-accent)' }}
         >

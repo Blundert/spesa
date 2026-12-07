@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ResponsiveContainer,
@@ -14,7 +13,8 @@ import {
 } from 'recharts'
 import { PageHeader, SectionTitle } from '../components/PageHeader'
 import { RangeSelector } from '../components/RangeSelector'
-import { useDesktopStats, type DesktopRange } from '../../hooks/useDesktopStats'
+import { useDesktopStats } from '../../hooks/useDesktopStats'
+import { useStatsRange } from '../../hooks/useStatsRange'
 import { formatCents } from '../../lib/money'
 import { dayShort, formatDate, formatWeekLabelWithYear } from '../../lib/date'
 import { SortableTable, type Column } from '../components/SortableTable'
@@ -25,8 +25,8 @@ const TOP_CATEGORIES = 6
 
 export function AdvancedStatsScreen() {
   const { t } = useTranslation()
-  const [range, setRange] = useState<DesktopRange>(12)
-  const { dayPattern, categoryEvolution, budgetEfficiency, supermarketStats } = useDesktopStats(range)
+  const { range, custom, fromTs, toTs, select, applyCustom } = useStatsRange()
+  const { dayPattern, categoryEvolution, budgetEfficiency, supermarketStats } = useDesktopStats(fromTs, toTs)
 
   const dayData = (dayPattern.data ?? []).map((d) => ({
     label: dayShort(d.dayIndex),
@@ -81,7 +81,7 @@ export function AdvancedStatsScreen() {
       <PageHeader
         title={t('desktop.stats.title')}
         subtitle={t('desktop.stats.subtitle')}
-        right={<RangeSelector value={range} onChange={setRange} />}
+        right={<RangeSelector range={range} custom={custom} onSelect={select} onApplyCustom={applyCustom} />}
       />
 
       {/* Day-of-week pattern */}

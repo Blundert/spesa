@@ -2,6 +2,14 @@ export type ChangelogEntry = { it: string[]; en: string[] }
 
 // Ordine: più recente in cima. Aggiungere una entry ad ogni nuova versione.
 export const changelog: Record<string, ChangelogEntry> = {
+  '1.8.0': {
+    it: [
+      'Statistiche: il filtro del periodo ora ha tre scelte, "Mese corrente", "Anno corrente" e "Libero" (due date a scelta). Parte dal mese corrente. Vale su mobile e su desktop (Dashboard e Statistiche) e la scelta resta salvata. Spariscono i vecchi periodi (7 giorni, 30 giorni, 3 mesi, 6 mesi, Tutto): per vedere tutto lo storico scegli "Libero" con una data di inizio lontana. Sul desktop i grafici di Statistiche si fermano alla fine dell\'intervallo libero',
+    ],
+    en: [
+      'Statistics: the period filter now has three choices, "Current month", "Current year" and "Custom" (two dates of your choice). It starts on the current month. It works on mobile and desktop (Dashboard and Statistics) and the choice is remembered. The old periods (7 days, 30 days, 3 months, 6 months, All) are gone: to see the whole history pick "Custom" with an early start date. On desktop the Statistics charts stop at the end of the custom range',
+    ],
+  },
   '1.7.0': {
     it: [
       'Statistiche: nuovo indicatore "Speso di tasca tua" con il totale del periodo, accanto al totale speso (Riepilogo su mobile, indicatori in alto nella Dashboard su desktop)',
