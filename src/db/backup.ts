@@ -15,6 +15,7 @@ import type {
 import { getWeekStartDay, setWeekStartDay } from '../lib/weekSettings'
 import { coerceThemePref, type ThemePref } from '../lib/theme'
 import { getThemePref, setThemePref } from '../theme/themeStore'
+import { getDefaultBuonoValueCents, setDefaultBuonoValueCents } from '../lib/buoniSettings'
 import { enableGithubSharingIfInUse, isGithubSharingEnabled, setGithubSharingEnabled } from '../lib/betaFlags'
 
 /** Versione del formato di backup (allineata allo schema Dexie). */
@@ -36,8 +37,8 @@ export interface BackupData {
   dishIngredients?: DishIngredient[]
   /** Assente nei backup precedenti alla v8 (più liste): tutto finisce nella lista iniziale. */
   shoppingLists?: ShoppingList[]
-  /** `theme` assente nei backup precedenti alla v1.4.13: in quel caso il tema del dispositivo non cambia. */
-  settings?: { weekStartDay: number; theme?: ThemePref; githubSharing?: boolean }
+  /** `theme` assente nei backup precedenti alla v1.4.13 e `defaultBuonoValueCents` a quelli precedenti alla v1.8.3: in quel caso il dispositivo non cambia. */
+  settings?: { weekStartDay: number; theme?: ThemePref; githubSharing?: boolean; defaultBuonoValueCents?: number }
 }
 
 /**
@@ -122,7 +123,12 @@ export async function exportData(): Promise<BackupData> {
     dishes,
     dishIngredients,
     shoppingLists: withoutSharedSyncState(shoppingLists),
-    settings: { weekStartDay: getWeekStartDay(), theme: getThemePref(), githubSharing: isGithubSharingEnabled() },
+    settings: {
+      weekStartDay: getWeekStartDay(),
+      theme: getThemePref(),
+      githubSharing: isGithubSharingEnabled(),
+      defaultBuonoValueCents: getDefaultBuonoValueCents(),
+    },
   }
 }
 
@@ -201,6 +207,10 @@ export async function importData(data: BackupData): Promise<void> {
   }
   if (data.settings?.theme !== undefined) {
     setThemePref(coerceThemePref(data.settings.theme))
+  }
+  // Valore predefinito del buono pasto (assente nei backup precedenti alla v1.8.3: il dispositivo non cambia).
+  if (typeof data.settings?.defaultBuonoValueCents === 'number' && Number.isFinite(data.settings.defaultBuonoValueCents)) {
+    setDefaultBuonoValueCents(data.settings.defaultBuonoValueCents)
   }
   // Interruttore beta della condivisione: dal backup; un backup vecchio con liste condivise la lascia accesa.
   if (typeof data.settings?.githubSharing === 'boolean') {

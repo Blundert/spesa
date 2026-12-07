@@ -567,3 +567,9 @@ Tutto è locale: nessun server. Il link ha la forma `https://<sito>/#l=…` (il 
 2. Desktop (~1280 px): Dashboard → in alto cinque indicatori (Totale speso, Speso di tasca tua, Sessioni, Spesa media, Supermercato preferito) sulla stessa riga, senza testo tagliato; a ~800 px vanno a capo senza sbordare
 3. Cambia il periodo: l'importo si aggiorna. Un periodo senza spese mostra la schermata vuota. Le spese di estranei (liste condivise) non contano
 4. Tutti i temi (anche Scuro): valori leggibili
+
+### Flusso 64 — Il valore del buono pasto viaggia nel backup (mobile e desktop)
+1. Impostazioni → imposta il valore predefinito del buono (es. 9,25 €). "Esporta dati" → nel JSON `settings.defaultBuonoValueCents` è `925`
+2. Cambia il valore (es. 8 €), "Importa dati" con quel file → il valore torna 9,25 € e una nuova spesa propone 9,25 € a buono. Vale su mobile e desktop
+3. Con la sincronizzazione (pagina Sincronizzazione): imposta il valore su un dispositivo, sincronizza, "Scarica da remoto" sull'altro → stesso valore
+4. Backup vecchio senza `settings.defaultBuonoValueCents`: l'import non cambia il valore del dispositivo

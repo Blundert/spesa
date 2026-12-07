@@ -2,6 +2,14 @@ export type ChangelogEntry = { it: string[]; en: string[] }
 
 // Ordine: più recente in cima. Aggiungere una entry ad ogni nuova versione.
 export const changelog: Record<string, ChangelogEntry> = {
+  '1.8.3': {
+    it: [
+      'Il valore predefinito del buono pasto ora viaggia nel backup (esporta/importa e sincronizzazione): un dispositivo che ripristina i dati riparte con lo stesso valore',
+    ],
+    en: [
+      'The default meal voucher value now travels in the backup (export/import and sync): a device restoring the data starts with the same value',
+    ],
+  },
   '1.8.2': {
     it: [
       'I campi data (filtro delle statistiche, filtri dello Storico su desktop) hanno lo stesso aspetto degli altri campi dell\'app, in tutti i temi',

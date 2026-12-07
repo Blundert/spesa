@@ -4,6 +4,11 @@ vi.mock('../theme/themeStore', () => ({
   getThemePref: () => ({ theme: 'chiaro', auto: false }),
   setThemePref: () => undefined,
 }))
+// Il valore del buono sta in localStorage, che qui non c'è.
+vi.mock('./buoniSettings', () => ({
+  getDefaultBuonoValueCents: () => 800,
+  setDefaultBuonoValueCents: () => undefined,
+}))
 import { db, wipeAllData } from '../db/db'
 import { exportData, type BackupData } from '../db/backup'
 import { getSafetySnapshots } from '../db/repositories/safetySnapshots'

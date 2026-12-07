@@ -22,6 +22,12 @@ vi.mock('../theme/themeStore', () => ({
   setThemePref: mockSetThemePref,
 }))
 
+const mockBuono = vi.hoisted(() => ({
+  getDefaultBuonoValueCents: vi.fn(() => 800),
+  setDefaultBuonoValueCents: vi.fn(),
+}))
+vi.mock('../lib/buoniSettings', () => mockBuono)
+
 const validBase: BackupData = {
   version: BACKUP_VERSION,
   exportedAt: 0,
@@ -89,6 +95,7 @@ beforeEach(async () => {
   mockSetThemePref.mockClear()
   mockSharing.setGithubSharingEnabled.mockClear()
   mockSharing.enableGithubSharingIfInUse.mockClear()
+  mockBuono.setDefaultBuonoValueCents.mockClear()
 })
 
 describe('isBackupData', () => {
@@ -138,6 +145,11 @@ describe('exportData', () => {
     mockSharing.isGithubSharingEnabled.mockReturnValueOnce(true)
     expect((await exportData()).settings?.githubSharing).toBe(true)
     expect((await exportData()).settings?.githubSharing).toBe(false)
+  })
+
+  it('include il valore predefinito del buono in settings.defaultBuonoValueCents', async () => {
+    mockBuono.getDefaultBuonoValueCents.mockReturnValueOnce(925)
+    expect((await exportData()).settings?.defaultBuonoValueCents).toBe(925)
   })
 
   it('include settings.weekStartDay = 0 quando non configurato', async () => {
@@ -384,6 +396,15 @@ describe('importData', () => {
     await importData({ ...validBase, shoppingLists: undefined })
     expect(mockSharing.enableGithubSharingIfInUse).toHaveBeenLastCalledWith(false)
     expect(mockSharing.setGithubSharingEnabled).not.toHaveBeenCalled()
+  })
+
+  it('ripristina il valore del buono dal backup, ignorando valori non numerici', async () => {
+    await importData({ ...validBase, settings: { weekStartDay: 0, defaultBuonoValueCents: 925 } })
+    expect(mockBuono.setDefaultBuonoValueCents).toHaveBeenLastCalledWith(925)
+    mockBuono.setDefaultBuonoValueCents.mockClear()
+    await importData({ ...validBase, settings: { weekStartDay: 0, defaultBuonoValueCents: NaN } })
+    await importData({ ...validBase, settings: { weekStartDay: 0 } })
+    expect(mockBuono.setDefaultBuonoValueCents).not.toHaveBeenCalled()
   })
 
   it('non cambia il tema se il backup non lo contiene (retrocompat)', async () => {
