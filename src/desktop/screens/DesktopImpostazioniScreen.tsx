@@ -17,6 +17,8 @@ import { wipeAllData } from '../../db/db'
 import { exportData, importData, isBackupData, type BackupData } from '../../db/backup'
 import { saveSafetySnapshot } from '../../db/repositories/safetySnapshots'
 import { getDebugViewport, setDebugViewport } from '../../lib/debugFlag'
+import { setGithubSharingEnabled } from '../../lib/betaFlags'
+import { useGithubSharing } from '../../hooks/useGithubSharing'
 import { resetTutorial } from '../../tutorial/tutorialStore'
 import { Modal } from '../components/Modal'
 
@@ -45,6 +47,7 @@ export function DesktopImpostazioniScreen() {
   const [showWipe, setShowWipe] = useState(false)
   const [pendingImport, setPendingImport] = useState<BackupData | null>(null)
   const [debug, setDebug] = useState<boolean>(() => getDebugViewport())
+  const sharing = useGithubSharing()
   const current: Lang = i18n.language.startsWith('en') ? 'en' : 'it'
 
   const setLang = (lng: Lang) => {
@@ -211,6 +214,12 @@ export function DesktopImpostazioniScreen() {
             <button onClick={handleReplayTutorial} style={action}>
               {t('tutorial.replay')}
             </button>
+          </Card>
+          <Card title={t('settings.beta')} hint={t('settings.betaSharingHint')}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '14px', color: 'var(--t-fg)' }}>{t('settings.betaSharing')}</span>
+              <Toggle on={sharing} label={t('settings.betaSharing')} onClick={() => setGithubSharingEnabled(!sharing)} />
+            </div>
           </Card>
           <Card title={t('settings.debug')}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>

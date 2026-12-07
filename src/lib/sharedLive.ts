@@ -1,4 +1,5 @@
 import { db } from '../db/db'
+import { isGithubSharingEnabled, onBetaFlagsChange } from './betaFlags'
 import { qk } from '../db/queryKeys'
 import { queryClient } from './queryClient'
 import { onSharedChange } from './sharedChange'
@@ -12,8 +13,9 @@ import { setSyncStatus } from './sharedSyncStatus'
  */
 export const liveSync = createSharedSyncScheduler({
   sync: (listId) => syncSharedList(listId),
-  isShared: async (listId) => (await db.shoppingLists.get(listId))?.shared !== undefined,
-  sharedListIds: async () => (await db.shoppingLists.toArray()).filter((l) => l.shared !== undefined).map((l) => l.id as number),
+  // Con la condivisione via GitHub spenta (beta) niente parte e niente si controlla.
+  isShared: async (listId) => isGithubSharingEnabled() && (await db.shoppingLists.get(listId))?.shared !== undefined,
+  sharedListIds: async () => (!isGithubSharingEnabled() ? [] : await db.shoppingLists.toArray()).filter((l) => l.shared !== undefined).map((l) => l.id as number),
   onOutcome: (listId, outcome) => {
     setSyncStatus(listId, outcome)
     // Novità degli altri, o permesso cambiato (sola lettura): si ricaricano liste e voci.
@@ -26,6 +28,11 @@ export const liveSync = createSharedSyncScheduler({
       void queryClient.invalidateQueries({ queryKey: qk.listItems() })
     }
   },
+})
+
+// Accendendo la beta le liste già condivise si sincronizzano subito.
+onBetaFlagsChange(() => {
+  if (isGithubSharingEnabled()) void liveSync.syncAll()
 })
 
 // Ogni modifica a una lista condivisa su questo dispositivo parte 5 secondi dopo l'ultima.

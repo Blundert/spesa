@@ -8,6 +8,7 @@ import { SuggestionPicker } from './SuggestionPicker'
 import { AUTO_USUAL_LIMIT } from '../lib/listSuggestions'
 import { setActiveListId } from '../lib/activeList'
 import { BottomSheet } from './BottomSheet'
+import { useGithubSharing } from '../hooks/useGithubSharing'
 import { ShareSection } from './shared/ShareSection'
 import { JoinSharedList } from './shared/JoinSharedList'
 
@@ -48,6 +49,7 @@ function ListForm({
   onDone: () => void
 }) {
   const { t } = useTranslation()
+  const sharing = useGithubSharing()
   const [name, setName] = useState(list?.name ?? '')
   const [supermarketId, setSupermarketId] = useState<number | null>(list?.supermarketId ?? null)
   const [quickIds, setQuickIds] = useState<number[] | undefined>(list?.quickItemIds)
@@ -153,7 +155,7 @@ function ListForm({
         </>
       )}
 
-      {liveList && <ShareSection list={liveList} onNavigate={onDone} />}
+      {sharing && liveList && <ShareSection list={liveList} onNavigate={onDone} />}
 
       <button
         onClick={() => void handleSave()}
@@ -162,7 +164,7 @@ function ListForm({
       >
         {list ? t('common.save') : t('lists.create')}
       </button>
-      {!list && (
+      {!list && sharing && (
         <>
           <button
             onClick={() => setShowJoin((v) => !v)}

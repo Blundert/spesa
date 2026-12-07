@@ -13,6 +13,7 @@ export default defineConfig({
         'src/lib/date.ts',
         'src/lib/budgetSelectors.ts',
         'src/lib/debugFlag.ts',
+        'src/lib/betaFlags.ts',
         'src/lib/buoniSettings.ts',
         'src/lib/primarySection.ts',
         'src/lib/navTransition.ts',

@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next'
+import { useGithubSharing } from '../../hooks/useGithubSharing'
 
 /** Piccola icona "persone": segna una lista condivisa nelle schede e negli elenchi. */
 export function SharedIcon({ size = 13 }: { size?: number }) {
   const { t } = useTranslation()
+  const sharing = useGithubSharing()
+  if (!sharing) return null
   return (
     <svg
       width={size}

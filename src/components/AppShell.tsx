@@ -21,6 +21,7 @@ import { BuoniSteppers } from './BuoniSheet'
 import { WeekSummary } from './WeekSummary'
 import { ListPickerRow } from './ListPickerRow'
 import { displayName, isReadOnly } from '../lib/sharedLists'
+import { useGithubSharing } from '../hooks/useGithubSharing'
 import { useJoinShopping } from '../hooks/useSharedLists'
 import { activeLists } from '../lib/activeList'
 import { onTourPillSheet } from '../tutorial/tutorialStore'
@@ -92,8 +93,9 @@ export function AppShell() {
 
   // Spesa già iniziata da un'altra persona su questa lista condivisa: si può partire con le sue impostazioni.
   const joinShopping = useJoinShopping()
+  const sharing = useGithubSharing()
   const chosenList = startableLists.find((l) => l.id === newListId) ?? startableLists[0]
-  const joining = sessions.some((s) => s.finishedAt === null) ? undefined : chosenList?.shared?.shopping?.[0]
+  const joining = !sharing || sessions.some((s) => s.finishedAt === null) ? undefined : chosenList?.shared?.shopping?.[0]
   const joiningName = joining ? displayName(chosenList?.shared, joining.by) : ''
 
   const startShopping = async () => {

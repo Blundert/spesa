@@ -551,3 +551,10 @@ Tutto è locale: nessun server. Il link ha la forma `https://<sito>/#l=…` (il 
 2. Cambia tema in "Scuro", poi "Importa dati" con il file di prima → l'app torna subito in Salvia (senza ricaricare), su mobile (~390 px) e su desktop (~1280 px)
 3. Importa un backup vecchio senza `settings.theme` → il tema resta quello attuale
 4. Con la sincronizzazione GitHub: cambia tema su un dispositivo e sincronizza; "Scarica da remoto" sull'altro riporta lo stesso tema. Cambiare solo il tema non fa comparire "Rivedi e unisci"
+
+### Flusso 62 — Condivisione via GitHub in beta (mobile e desktop)
+1. Impostazioni (mobile ~390 px e desktop ~1280 px): sezione/scheda "Funzioni beta" con l'interruttore "Condivisione liste via GitHub", spento di default, con la nota sotto. Tema Scuro incluso: leggibile
+2. Interruttore spento: modifica una lista (o "Nuova lista") → non ci sono "Condividi" né "Aggiungi una lista condivisa". Una lista già condivisa non mostra icona nelle schede/elenco Liste, né riga di stato sotto il titolo, né avviso "ha iniziato la spesa"; nessuna richiesta a `api.github.com` per le liste (DevTools → Network)
+3. Accendi l'interruttore: senza ricaricare compaiono subito "Condividi", "Aggiungi una lista condivisa", icone e stato di sync; le liste già condivise si sincronizzano subito
+4. Spegni di nuovo: tutto sparisce e la sync si ferma. La sincronizzazione del backup (pagina Sincronizzazione) e la condivisione come testo/link (Flusso 59) funzionano a prescindere dall'interruttore
+5. Ricarica la pagina: la scelta resta. Il flag non finisce nel backup

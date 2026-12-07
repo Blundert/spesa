@@ -8,6 +8,7 @@ import { AUTO_USUAL_LIMIT } from '../../lib/listSuggestions'
 import { SuggestionPicker } from './SuggestionPicker'
 import { setActiveListId } from '../../lib/activeList'
 import { Modal } from './Modal'
+import { useGithubSharing } from '../../hooks/useGithubSharing'
 import { ShareSection } from '../../components/shared/ShareSection'
 import { JoinSharedList } from '../../components/shared/JoinSharedList'
 import { btnPrimary, btnSecondary } from './buttonStyles'
@@ -48,6 +49,7 @@ function ListForm({
   onDone: () => void
 }) {
   const { t } = useTranslation()
+  const sharing = useGithubSharing()
   const [name, setName] = useState(list?.name ?? '')
   const [supermarketId, setSupermarketId] = useState<number | null>(list?.supermarketId ?? null)
   const [quickIds, setQuickIds] = useState<number[] | undefined>(list?.quickItemIds)
@@ -161,8 +163,8 @@ function ListForm({
           />
         </>
       )}
-      {liveList && <ShareSection list={liveList} onNavigate={onDone} />}
-      {!list && showJoin && (
+      {sharing && liveList && <ShareSection list={liveList} onNavigate={onDone} />}
+      {!list && sharing && showJoin && (
         <JoinSharedList
           onNavigate={onDone}
           onJoined={(id) => {
@@ -172,7 +174,7 @@ function ListForm({
         />
       )}
       <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-        {!list && (
+        {!list && sharing && (
           <button onClick={() => setShowJoin((v) => !v)} style={{ ...btnSecondary, marginRight: 'auto' }}>
             {t('shared.join')}
           </button>

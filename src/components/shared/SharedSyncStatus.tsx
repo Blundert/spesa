@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { useGithubSharing } from '../../hooks/useGithubSharing'
 import { useUnlinkList } from '../../hooks/useSharedLists'
 import { liveSync } from '../../lib/sharedLive'
 import type { SyncOutcome } from '../../lib/sharedSyncScheduler'
@@ -12,6 +13,8 @@ import { syncOutcomeText } from './sharedErrors'
 export function SharedSyncStatus({ listId, outcome }: { listId: number; outcome: SyncOutcome | undefined }) {
   const { t, i18n } = useTranslation()
   const unlink = useUnlinkList()
+  const sharing = useGithubSharing()
+  if (!sharing) return null
   const failed = outcome !== undefined && !outcome.ok && outcome.code !== 'network'
   const lostAccess = outcome !== undefined && !outcome.ok && outcome.code === 'no-access'
   return (

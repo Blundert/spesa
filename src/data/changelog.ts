@@ -2,6 +2,14 @@ export type ChangelogEntry = { it: string[]; en: string[] }
 
 // Ordine: più recente in cima. Aggiungere una entry ad ogni nuova versione.
 export const changelog: Record<string, ChangelogEntry> = {
+  '1.6.0': {
+    it: [
+      'Condivisione delle liste via GitHub ora è una funzione beta, spenta di default: si accende da Impostazioni → Funzioni beta. Da spenta non compaiono "Condividi", "Aggiungi una lista condivisa", lo stato di sync, l\'icona delle liste condivise e l\'avviso di spesa iniziata da altri, e niente si sincronizza (le liste già condivise restano sul dispositivo e riprendono a sincronizzarsi quando riaccendi la beta)',
+    ],
+    en: [
+      'Sharing lists via GitHub is now a beta feature, off by default: turn it on in Settings → Beta features. When off, "Share", "Add a shared list", the sync status, the shared-list icon and the "shopping started by others" notice are hidden, and nothing syncs (lists that are already shared stay on the device and start syncing again when you turn the beta back on)',
+    ],
+  },
   '1.5.0': {
     it: [
       'Backup: ora salva anche il tema scelto (e "Segui il sistema"). Ripristinando un backup, o scaricando i dati da GitHub, il tema torna com\'era',

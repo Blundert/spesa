@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
+import { useGithubSharing } from './useGithubSharing'
 import { liveSync } from '../lib/sharedLive'
 import { getSyncStatus, subscribeSyncStatus } from '../lib/sharedSyncStatus'
 
@@ -7,7 +8,9 @@ import { getSyncStatus, subscribeSyncStatus } from '../lib/sharedSyncStatus'
  * spesa: `fast`). Visibilità, ritorno della rete e controlli delle altre liste sono dell'app intera (`sharedLive`).
  * Ritorna l'esito dell'ultima sync. Per una lista non condivisa (o senza lista) non fa niente.
  */
-export function useLiveSharedList(listId: number | undefined, shared: boolean, fast = false) {
+export function useLiveSharedList(listId: number | undefined, sharedList: boolean, fast = false) {
+  // Con la condivisione via GitHub spenta (beta) la lista si comporta come una lista normale.
+  const shared = useGithubSharing() && sharedList
   useEffect(() => {
     if (listId === undefined || !shared) return
     liveSync.start(listId, { fast })

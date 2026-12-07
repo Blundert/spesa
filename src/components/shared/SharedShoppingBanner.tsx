@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useGithubSharing } from '../../hooks/useGithubSharing'
 import type { ShoppingList } from '../../db/types'
 import { useJoinShopping } from '../../hooks/useSharedLists'
 import { displayName } from '../../lib/sharedLists'
@@ -10,9 +11,10 @@ import { displayName } from '../../lib/sharedLists'
 export function SharedShoppingBanner({ list }: { list: ShoppingList | undefined }) {
   const { t } = useTranslation()
   const join = useJoinShopping()
+  const sharing = useGithubSharing()
   const link = list?.shared
   const active = link?.shopping ?? []
-  if (!link || list?.id === undefined || active.length === 0) return null
+  if (!sharing || !link || list?.id === undefined || active.length === 0) return null
   const listId = list.id
   return (
     <div className="px-1.5 mb-3 flex flex-col gap-2" data-testid="shared-shopping">

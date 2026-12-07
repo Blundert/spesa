@@ -12,6 +12,7 @@ import { formatCents, formatCentsPlain } from '../../lib/money'
 import { weekSpendSummary } from '../../lib/budgetSelectors'
 import { getDefaultBuonoValueCents } from '../../lib/buoniSettings'
 import { displayName, isReadOnly } from '../../lib/sharedLists'
+import { useGithubSharing } from '../../hooks/useGithubSharing'
 import { useJoinShopping } from '../../hooks/useSharedLists'
 import { activeLists } from '../../lib/activeList'
 import { useWeekBudget, useSessionsByWeek, useCreateSession } from '../../hooks/useShopping'
@@ -62,12 +63,13 @@ export function NewShoppingButton({ compact = false }: { compact?: boolean }) {
 
   // Spesa già iniziata da un'altra persona su questa lista condivisa: si può partire con le sue impostazioni.
   const joinShopping = useJoinShopping()
+  const sharing = useGithubSharing()
   const chosenList = startableLists.find((l) => l.id === newListId) ?? startableLists[0]
   const unfinished = sessions.some((s) => s.finishedAt === null)
-  const joining = unfinished ? undefined : chosenList?.shared?.shopping?.[0]
+  const joining = !sharing || unfinished ? undefined : chosenList?.shared?.shopping?.[0]
   const joiningName = joining ? displayName(chosenList?.shared, joining.by) : ''
   // Il pulsante nella barra laterale dice già che la spesa è iniziata, per la lista aperta.
-  const activeJoin = unfinished ? undefined : list?.shared?.shopping?.[0]
+  const activeJoin = !sharing || unfinished ? undefined : list?.shared?.shopping?.[0]
   const sidebarLabel = activeJoin
     ? t('shared.shoppingStartedShort', { name: displayName(list?.shared, activeJoin.by) })
     : t('nav.startShopping')

@@ -13,6 +13,8 @@ import { wipeAllData } from '../db/db'
 import { exportData, importData, isBackupData, type BackupData } from '../db/backup'
 import { saveSafetySnapshot } from '../db/repositories/safetySnapshots'
 import { getDebugViewport, setDebugViewport } from '../lib/debugFlag'
+import { setGithubSharingEnabled } from '../lib/betaFlags'
+import { useGithubSharing } from '../hooks/useGithubSharing'
 import { resetTutorial } from '../tutorial/tutorialStore'
 import { BottomSheet } from '../components/BottomSheet'
 import { BackButton } from '../components/BackButton'
@@ -31,6 +33,7 @@ export function ImpostazioniScreen() {
   const [pendingImport, setPendingImport] = useState<BackupData | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [debug, setDebug] = useState<boolean>(() => getDebugViewport())
+  const sharing = useGithubSharing()
   const [weekStart, setWeekStart] = useState<number>(() => getWeekStartDay())
   const [buonoValue, setBuonoValue] = useState<number>(() => getDefaultBuonoValueCents())
   const current: Lang = i18n.language.startsWith('en') ? 'en' : 'it'
@@ -279,6 +282,26 @@ export function ImpostazioniScreen() {
             <path d="M9 6l6 6-6 6" />
           </svg>
         </Link>
+
+        {/* Funzioni beta */}
+        <div className="text-[12px] font-normal tracking-[1.2px] text-t-muted uppercase px-1.5 pt-1 pb-[13px]">
+          {t('settings.beta')}
+        </div>
+        <button
+          onClick={() => setGithubSharingEnabled(!sharing)}
+          aria-pressed={sharing}
+          className="w-full flex items-center justify-between gap-3 bg-t-surface rounded-[20px] px-5 py-[17px] active:bg-t-surface2 transition-colors text-left"
+        >
+          <span className="text-base text-t-fg">{t('settings.betaSharing')}</span>
+          <span
+            className={`relative w-[46px] h-[28px] rounded-full transition-colors flex-none ${sharing ? 'bg-t-accent' : 'bg-t-line2'}`}
+          >
+            <span
+              className={`absolute top-[3px] w-[22px] h-[22px] rounded-full bg-t-surface transition-all ${sharing ? 'left-[21px]' : 'left-[3px]'}`}
+            />
+          </span>
+        </button>
+        <p className="text-[13px] text-t-muted px-1.5 pt-2 leading-relaxed">{t('settings.betaSharingHint')}</p>
 
         {/* Debug (sviluppo) */}
         <div className="text-[12px] font-normal tracking-[1.2px] text-t-muted uppercase px-1.5 pt-7 pb-[13px]">
