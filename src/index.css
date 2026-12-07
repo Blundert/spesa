@@ -213,3 +213,15 @@ html[data-swapping] #root > div {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Campo data (DateField): icona del calendario discreta, anello di focus coi token del tema. */
+.date-field::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.55;
+}
+.date-field::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+.date-field:focus-visible {
+  box-shadow: 0 0 0 2px var(--t-line2);
+}

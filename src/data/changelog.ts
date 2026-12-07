@@ -2,6 +2,14 @@ export type ChangelogEntry = { it: string[]; en: string[] }
 
 // Ordine: più recente in cima. Aggiungere una entry ad ogni nuova versione.
 export const changelog: Record<string, ChangelogEntry> = {
+  '1.8.2': {
+    it: [
+      'I campi data (filtro delle statistiche, filtri dello Storico su desktop) hanno lo stesso aspetto degli altri campi dell\'app, in tutti i temi',
+    ],
+    en: [
+      'Date fields (statistics filter, History filters on desktop) now look like the other fields in the app, in every theme',
+    ],
+  },
   '1.8.1': {
     it: [
       'Condivisione via GitHub (beta): chi ha già liste condivise la trova accesa, senza dover fare niente. L\'interruttore ora viaggia anche nel backup (esporta/importa e sincronizzazione), così un dispositivo nuovo che ripristina i dati riparte con la stessa scelta',

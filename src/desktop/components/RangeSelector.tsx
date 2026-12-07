@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DateField } from '../../components/DateField'
 import {
   type CustomDateRange,
   type StatsRange,
@@ -20,16 +21,6 @@ const OPTIONS: { labelKey: string; value: StatsRange }[] = [
   { labelKey: 'statistiche.range.customLabel', value: 'custom' },
 ]
 
-const dateInput = {
-  background: 'var(--t-surface)',
-  color: 'var(--t-fg)',
-  border: '1px solid var(--t-line)',
-  borderRadius: '8px',
-  padding: '6px 10px',
-  fontSize: '13px',
-  fontFamily: 'inherit',
-} as const
-
 /** Le due date dell'intervallo libero: si applicano appena sono valide (prima non dopo la seconda). */
 function CustomDates({ custom, onApply }: { custom: CustomDateRange; onApply: (range: CustomDateRange) => void }) {
   const { t } = useTranslation()
@@ -44,23 +35,21 @@ function CustomDates({ custom, onApply }: { custom: CustomDateRange; onApply: (r
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--t-muted)' }}>
       <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
         {t('statistiche.range.from')}
-        <input
-          type="date"
+        <DateField
           value={draft.from}
           max={draft.to || todayDateString()}
-          onChange={(e) => change({ ...draft, from: e.target.value })}
-          style={dateInput}
+          onChange={(from) => change({ ...draft, from })}
+          label={t('statistiche.range.from')}
         />
       </label>
       <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
         {t('statistiche.range.to')}
-        <input
-          type="date"
+        <DateField
           value={draft.to}
           min={draft.from}
           max={todayDateString()}
-          onChange={(e) => change({ ...draft, to: e.target.value })}
-          style={dateInput}
+          onChange={(to) => change({ ...draft, to })}
+          label={t('statistiche.range.to')}
         />
       </label>
     </div>

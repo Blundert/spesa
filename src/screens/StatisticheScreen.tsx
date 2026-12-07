@@ -7,6 +7,7 @@ import { useCategories } from '../hooks/useItems'
 import { useStats } from '../hooks/useStats'
 import { useStatsRange } from '../hooks/useStatsRange'
 import { type StatsRange, isValidCustomRange, todayDateString } from '../lib/statsRange'
+import { DateField } from '../components/DateField'
 import { BottomSheet } from '../components/BottomSheet'
 import { BackButton } from '../components/BackButton'
 
@@ -189,27 +190,23 @@ export function StatisticheScreen() {
         <div className="flex items-center gap-3 mb-4">
           <div className="flex-1">
             <div className="text-[11px] text-t-muted mb-1 px-0.5">{t('statistiche.range.from')}</div>
-            <input
-              type="date"
+            <DateField
+              variant="sheet"
               value={draftFrom}
               max={draftTo || todayDateString()}
-              onChange={(e) => setDraftFrom(e.target.value)}
-              onPointerDown={(e) => e.stopPropagation()}
-              data-vaul-no-drag
-              className="w-full bg-t-surface2 rounded-[12px] px-3 py-[10px] text-[15px] text-t-fg outline-none"
+              onChange={setDraftFrom}
+              label={t('statistiche.range.from')}
             />
           </div>
           <div className="flex-1">
             <div className="text-[11px] text-t-muted mb-1 px-0.5">{t('statistiche.range.to')}</div>
-            <input
-              type="date"
+            <DateField
+              variant="sheet"
               value={draftTo}
               min={draftFrom}
               max={todayDateString()}
-              onChange={(e) => setDraftTo(e.target.value)}
-              onPointerDown={(e) => e.stopPropagation()}
-              data-vaul-no-drag
-              className="w-full bg-t-surface2 rounded-[12px] px-3 py-[10px] text-[15px] text-t-fg outline-none"
+              onChange={setDraftTo}
+              label={t('statistiche.range.to')}
             />
           </div>
         </div>

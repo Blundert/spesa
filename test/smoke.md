@@ -83,6 +83,7 @@
 5. "A" non permette date future (max = oggi), "Da" non può superare "A"; con "Da" > "A" il pulsante "Applica" è disabile
 6. Seleziona "Mese corrente" o "Anno corrente" → la chip "Libero" torna all'etichetta generica (senza date)
 7. Desktop: "Libero" mostra accanto al filtro i campi "Da" e "A" (precompilati con l'ultimo intervallo, o dal 1° del mese a oggi); ogni data valida si applica subito. Su Statistiche i grafici (giorni, copertura buoni, categorie, supermercati) si fermano alla fine dell'intervallo, non a oggi. Finestra ~800 px: il filtro va a capo senza sbordare. Tutti i temi: campi leggibili
+8. Campi data (Statistiche desktop e mobile, filtri "Da"/"A" dello Storico desktop): stesso bordo, raggio, sfondo e testo dei campi e dei menu a tendina vicini (desktop) o delle schede grigie dello sheet (mobile); nel tema Scuro sfondo scuro e calendario scuro. Il formato della data e il calendario che si apre restano quelli del browser
 
 ### Flusso 11 — Modifica sessione di spesa dallo storico
 1. Con almeno una sessione di spesa completata, naviga su Storico

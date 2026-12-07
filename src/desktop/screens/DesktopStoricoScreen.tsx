@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { DateField } from '../../components/DateField'
 import { displayName } from '../../lib/sharedLists'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -107,11 +108,11 @@ export function DesktopStoricoScreen() {
         </select>
         <label style={{ fontSize: '13px', color: 'var(--t-muted)', display: 'flex', gap: '6px', alignItems: 'center' }}>
           {t('desktop.history.from')}
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} style={inputStyle} />
+          <DateField value={from} onChange={setFrom} label={t('desktop.history.from')} />
         </label>
         <label style={{ fontSize: '13px', color: 'var(--t-muted)', display: 'flex', gap: '6px', alignItems: 'center' }}>
           {t('desktop.history.to')}
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} style={inputStyle} />
+          <DateField value={to} onChange={setTo} label={t('desktop.history.to')} />
         </label>
         {hasFilters && (
           <button
