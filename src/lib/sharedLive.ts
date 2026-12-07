@@ -1,5 +1,5 @@
 import { db } from '../db/db'
-import { isGithubSharingEnabled, onBetaFlagsChange } from './betaFlags'
+import { enableGithubSharingIfInUse, isGithubSharingEnabled, onBetaFlagsChange } from './betaFlags'
 import { qk } from '../db/queryKeys'
 import { queryClient } from './queryClient'
 import { onSharedChange } from './sharedChange'
@@ -44,5 +44,9 @@ if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => liveSync.setVisible(document.visibilityState === 'visible'))
   window.addEventListener('online', () => void liveSync.syncAll())
   if (document.visibilityState !== 'visible') liveSync.setVisible(false)
-  liveSync.begin()
+  // Prima dell'avvio: chi ha già liste condivise (da prima della beta) trova la condivisione accesa.
+  void db.shoppingLists
+    .toArray()
+    .then((lists) => enableGithubSharingIfInUse(lists.some((l) => l.shared !== undefined)))
+    .finally(() => liveSync.begin())
 }

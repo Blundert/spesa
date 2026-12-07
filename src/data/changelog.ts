@@ -2,6 +2,14 @@ export type ChangelogEntry = { it: string[]; en: string[] }
 
 // Ordine: più recente in cima. Aggiungere una entry ad ogni nuova versione.
 export const changelog: Record<string, ChangelogEntry> = {
+  '1.8.1': {
+    it: [
+      'Condivisione via GitHub (beta): chi ha già liste condivise la trova accesa, senza dover fare niente. L\'interruttore ora viaggia anche nel backup (esporta/importa e sincronizzazione), così un dispositivo nuovo che ripristina i dati riparte con la stessa scelta',
+    ],
+    en: [
+      'GitHub sharing (beta): if you already have shared lists it is on, with nothing to do. The switch now also travels in the backup (export/import and sync), so a new device restoring the data starts with the same choice',
+    ],
+  },
   '1.8.0': {
     it: [
       'Statistiche: il filtro del periodo ora ha tre scelte, "Mese corrente", "Anno corrente" e "Libero" (due date a scelta). Parte dal mese corrente. Vale su mobile e su desktop (Dashboard e Statistiche) e la scelta resta salvata. Spariscono i vecchi periodi (7 giorni, 30 giorni, 3 mesi, 6 mesi, Tutto): per vedere tutto lo storico scegli "Libero" con una data di inizio lontana. Sul desktop i grafici di Statistiche si fermano alla fine dell\'intervallo libero',

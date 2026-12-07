@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { isGithubSharingEnabled, setGithubSharingEnabled, onBetaFlagsChange } from './betaFlags'
+import { isGithubSharingEnabled, setGithubSharingEnabled, onBetaFlagsChange, enableGithubSharingIfInUse } from './betaFlags'
 
 function fakeWindow() {
   const target = new EventTarget()
@@ -56,5 +56,47 @@ describe('betaFlags', () => {
     expect(isGithubSharingEnabled()).toBe(false)
     setGithubSharingEnabled(true)
     expect(cb).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('enableGithubSharingIfInUse', () => {
+  it('con liste condivise e nessuna scelta accende la condivisione', () => {
+    enableGithubSharingIfInUse(true)
+    expect(isGithubSharingEnabled()).toBe(true)
+  })
+
+  it('senza liste condivise resta spenta e senza scelta', () => {
+    enableGithubSharingIfInUse(false)
+    expect(isGithubSharingEnabled()).toBe(false)
+    enableGithubSharingIfInUse(true)
+    expect(isGithubSharingEnabled()).toBe(true)
+  })
+
+  it('una scelta già fatta, anche "spento", non si tocca', () => {
+    setGithubSharingEnabled(false)
+    enableGithubSharingIfInUse(true)
+    expect(isGithubSharingEnabled()).toBe(false)
+  })
+
+  it('senza storage non fa niente', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => {
+        throw new Error('blocked')
+      },
+      setItem: () => {
+        throw new Error('blocked')
+      },
+    })
+    expect(() => enableGithubSharingIfInUse(true)).not.toThrow()
+    expect(isGithubSharingEnabled()).toBe(false)
+  })
+})
+
+describe('senza finestra', () => {
+  it('impostare il flag non va in errore', () => {
+    vi.unstubAllGlobals()
+    fakeStorage()
+    expect(() => setGithubSharingEnabled(true)).not.toThrow()
+    expect(isGithubSharingEnabled()).toBe(true)
   })
 })

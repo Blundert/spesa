@@ -11,6 +11,12 @@ vi.mock('../lib/weekSettings', () => ({
 
 const mockGetThemePref = vi.hoisted(() => vi.fn(() => ({ theme: 'chiaro', auto: false })))
 const mockSetThemePref = vi.hoisted(() => vi.fn())
+const mockSharing = vi.hoisted(() => ({
+  isGithubSharingEnabled: vi.fn(() => false),
+  setGithubSharingEnabled: vi.fn(),
+  enableGithubSharingIfInUse: vi.fn(),
+}))
+vi.mock('../lib/betaFlags', () => mockSharing)
 vi.mock('../theme/themeStore', () => ({
   getThemePref: mockGetThemePref,
   setThemePref: mockSetThemePref,
@@ -81,6 +87,8 @@ beforeEach(async () => {
   mockGetWeekStartDay.mockReturnValue(0)
   mockSetWeekStartDay.mockClear()
   mockSetThemePref.mockClear()
+  mockSharing.setGithubSharingEnabled.mockClear()
+  mockSharing.enableGithubSharingIfInUse.mockClear()
 })
 
 describe('isBackupData', () => {
@@ -124,6 +132,12 @@ describe('exportData', () => {
     mockGetThemePref.mockReturnValueOnce({ theme: 'salvia', auto: true })
     const data = await exportData()
     expect(data.settings?.theme).toEqual({ theme: 'salvia', auto: true })
+  })
+
+  it('include l\'interruttore beta della condivisione in settings.githubSharing', async () => {
+    mockSharing.isGithubSharingEnabled.mockReturnValueOnce(true)
+    expect((await exportData()).settings?.githubSharing).toBe(true)
+    expect((await exportData()).settings?.githubSharing).toBe(false)
   })
 
   it('include settings.weekStartDay = 0 quando non configurato', async () => {
@@ -350,6 +364,26 @@ describe('importData', () => {
     const theme = { theme: 'rosa', auto: true } as unknown as { theme: 'chiaro'; auto: boolean }
     await importData({ ...validBase, settings: { weekStartDay: 0, theme } })
     expect(mockSetThemePref).toHaveBeenCalledWith({ theme: 'chiaro', auto: true })
+  })
+
+  it('ripristina l\'interruttore beta dal backup, acceso o spento', async () => {
+    await importData({ ...validBase, settings: { weekStartDay: 0, githubSharing: true } })
+    expect(mockSharing.setGithubSharingEnabled).toHaveBeenLastCalledWith(true)
+    await importData({ ...validBase, settings: { weekStartDay: 0, githubSharing: false } })
+    expect(mockSharing.setGithubSharingEnabled).toHaveBeenLastCalledWith(false)
+    expect(mockSharing.enableGithubSharingIfInUse).not.toHaveBeenCalled()
+  })
+
+  it('un backup vecchio con liste condivise lascia accesa la condivisione, senza liste condivise no', async () => {
+    const link = { repo: { owner: 'a', name: 'b' } } as unknown as NonNullable<BackupData['shoppingLists']>[number]['shared']
+    await importData({
+      ...validBase,
+      shoppingLists: [{ id: 1, name: 'Casa', supermarketId: null, sortOrder: 0, archivedAt: null, shared: link }],
+    })
+    expect(mockSharing.enableGithubSharingIfInUse).toHaveBeenLastCalledWith(true)
+    await importData({ ...validBase, shoppingLists: undefined })
+    expect(mockSharing.enableGithubSharingIfInUse).toHaveBeenLastCalledWith(false)
+    expect(mockSharing.setGithubSharingEnabled).not.toHaveBeenCalled()
   })
 
   it('non cambia il tema se il backup non lo contiene (retrocompat)', async () => {

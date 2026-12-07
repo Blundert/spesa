@@ -17,7 +17,22 @@ export function setGithubSharingEnabled(on: boolean): void {
   } catch {
     // storage non disponibile: la scelta non può essere salvata
   }
-  window.dispatchEvent(new Event(EVENT))
+  // Senza finestra (test, codice di backup) non c'è nessuno da avvisare.
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(EVENT))
+}
+
+/**
+ * Chi ha già liste condivise (prima che la condivisione diventasse beta) la trova accesa: se non c'è ancora una
+ * scelta e ci sono liste condivise, si accende. Una scelta già fatta, anche "spento", non si tocca.
+ */
+export function enableGithubSharingIfInUse(hasSharedLists: boolean): void {
+  let chosen = true
+  try {
+    chosen = localStorage.getItem(GITHUB_SHARING_KEY) !== null
+  } catch {
+    // storage non disponibile: niente da migrare
+  }
+  if (!chosen && hasSharedLists) setGithubSharingEnabled(true)
 }
 
 /** Registra un callback al cambio di un flag beta; ritorna la funzione di cleanup. */

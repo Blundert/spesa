@@ -556,7 +556,10 @@ Tutto è locale: nessun server. Il link ha la forma `https://<sito>/#l=…` (il 
 2. Interruttore spento: modifica una lista (o "Nuova lista") → non ci sono "Condividi" né "Aggiungi una lista condivisa". Una lista già condivisa non mostra icona nelle schede/elenco Liste, né riga di stato sotto il titolo, né avviso "ha iniziato la spesa"; nessuna richiesta a `api.github.com` per le liste (DevTools → Network)
 3. Accendi l'interruttore: senza ricaricare compaiono subito "Condividi", "Aggiungi una lista condivisa", icone e stato di sync; le liste già condivise si sincronizzano subito
 4. Spegni di nuovo: tutto sparisce e la sync si ferma. La sincronizzazione del backup (pagina Sincronizzazione) e la condivisione come testo/link (Flusso 59) funzionano a prescindere dall'interruttore
-5. Ricarica la pagina: la scelta resta. Il flag non finisce nel backup
+5. Ricarica la pagina: la scelta resta
+6. Il flag è nel backup: "Esporta dati" con l'interruttore acceso → nel JSON `settings.githubSharing` è `true` (`false` se spento). Spegni, "Importa dati" con quel file → l'interruttore torna acceso senza ricaricare; stessa cosa con un "Scarica da remoto"
+7. Migrazione: in DevTools elimina la chiave `beta-github-sharing` di localStorage e ricarica con almeno una lista condivisa presente → l'interruttore è acceso e le liste si sincronizzano. Senza liste condivise resta spento. Se invece la chiave esiste (anche `0`) non viene toccata
+8. Importa un backup vecchio (senza `settings.githubSharing`) che contiene liste condivise su un dispositivo senza scelta → interruttore acceso; senza liste condivise → spento
 
 ### Flusso 63 — Indicatore "Speso di tasca tua" nelle statistiche (mobile e desktop)
 1. Mobile (~390 px): Statistiche → Riepilogo: oltre a "Totale speso" c'è "Speso di tasca tua" con il totale del periodo scelto. Coincide con la riga "Di tasca tua" della scheda "Buoni pasto e di tasca tua" e, con totale = buoni coperti + di tasca, torna con "Totale speso"
