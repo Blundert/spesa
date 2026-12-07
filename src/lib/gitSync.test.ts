@@ -9,6 +9,11 @@ vi.mock('./buoniSettings', () => ({
   getDefaultBuonoValueCents: () => 800,
   setDefaultBuonoValueCents: () => undefined,
 }))
+vi.mock('./langSettings', async (orig) => ({
+  ...(await orig<typeof import('./langSettings')>()),
+  getStoredLang: () => null,
+  setLanguage: () => undefined,
+}))
 import { db, wipeAllData } from '../db/db'
 import { exportData, type BackupData } from '../db/backup'
 import { getSafetySnapshots } from '../db/repositories/safetySnapshots'

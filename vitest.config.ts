@@ -14,6 +14,7 @@ export default defineConfig({
         'src/lib/budgetSelectors.ts',
         'src/lib/debugFlag.ts',
         'src/lib/betaFlags.ts',
+        'src/lib/langSettings.ts',
         'src/lib/buoniSettings.ts',
         'src/lib/primarySection.ts',
         'src/lib/navTransition.ts',

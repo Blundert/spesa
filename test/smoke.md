@@ -573,3 +573,9 @@ Tutto è locale: nessun server. Il link ha la forma `https://<sito>/#l=…` (il 
 2. Cambia il valore (es. 8 €), "Importa dati" con quel file → il valore torna 9,25 € e una nuova spesa propone 9,25 € a buono. Vale su mobile e desktop
 3. Con la sincronizzazione (pagina Sincronizzazione): imposta il valore su un dispositivo, sincronizza, "Scarica da remoto" sull'altro → stesso valore
 4. Backup vecchio senza `settings.defaultBuonoValueCents`: l'import non cambia il valore del dispositivo
+
+### Flusso 65 — La lingua viaggia nel backup (mobile e desktop)
+1. Impostazioni → Lingua: scegli English. "Esporta dati" → nel JSON `settings.language` è `"en"`. Un dispositivo che non ha mai scelto la lingua non scrive il campo
+2. Torna a Italiano, "Importa dati" con quel file → l'app passa subito a English senza ricaricare e la scelta resta dopo il ricaricamento. Vale su mobile e desktop
+3. Con la sincronizzazione: scegli la lingua su un dispositivo, sincronizza, "Scarica da remoto" sull'altro → stessa lingua
+4. Backup vecchio senza `settings.language`: l'import non cambia la lingua del dispositivo

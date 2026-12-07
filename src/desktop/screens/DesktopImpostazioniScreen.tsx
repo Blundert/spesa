@@ -8,7 +8,8 @@ import { PageHeader } from '../components/PageHeader'
 import { Card, Toggle, ModalActions } from '../components/settingsUi'
 import { action, primary, danger } from '../components/settingsStyles'
 import { ThemePicker } from '../components/ThemePicker'
-import { LANG_KEY, type Lang } from '../../i18n'
+import { setLanguage } from '../../lib/langSettings'
+import { type Lang } from '../../i18n'
 import { getWeekStartDay, setWeekStartDay } from '../../lib/weekSettings'
 import { getDefaultBuonoValueCents, setDefaultBuonoValueCents } from '../../lib/buoniSettings'
 import { BuonoValueStepper } from '../../components/BuoniSheet'
@@ -51,8 +52,7 @@ export function DesktopImpostazioniScreen() {
   const current: Lang = i18n.language.startsWith('en') ? 'en' : 'it'
 
   const setLang = (lng: Lang) => {
-    void i18n.changeLanguage(lng)
-    localStorage.setItem(LANG_KEY, lng)
+    setLanguage(lng)
   }
 
   const handleWeekStart = (day: number) => {

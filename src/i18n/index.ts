@@ -4,11 +4,11 @@ import type { TFunction } from 'i18next'
 import { it } from './locales/it'
 import { en } from './locales/en'
 
-export const LANG_KEY = 'app-language'
-export type Lang = 'it' | 'en'
+import { getStoredLang, registerLanguageApplier } from '../lib/langSettings'
 
-const stored = localStorage.getItem(LANG_KEY)
-const initialLng: Lang = stored === 'en' || stored === 'it' ? stored : 'it'
+export { LANG_KEY, type Lang } from '../lib/langSettings'
+
+const initialLng = getStoredLang() ?? 'it'
 
 void i18n.use(initReactI18next).init({
   resources: {
@@ -18,6 +18,10 @@ void i18n.use(initReactI18next).init({
   lng: initialLng,
   fallbackLng: 'it',
   interpolation: { escapeValue: false },
+})
+
+registerLanguageApplier((lng) => {
+  void i18n.changeLanguage(lng)
 })
 
 /** Etichetta di una categoria: sempre il nome DB, così una rinomina si riflette ovunque. */

@@ -28,6 +28,15 @@ const mockBuono = vi.hoisted(() => ({
 }))
 vi.mock('../lib/buoniSettings', () => mockBuono)
 
+const mockLang = vi.hoisted(() => ({
+  getStoredLang: vi.fn((): 'it' | 'en' | null => null),
+  setLanguage: vi.fn(),
+}))
+vi.mock('../lib/langSettings', async (orig) => ({
+  ...(await orig<typeof import('../lib/langSettings')>()),
+  ...mockLang,
+}))
+
 const validBase: BackupData = {
   version: BACKUP_VERSION,
   exportedAt: 0,
@@ -96,6 +105,8 @@ beforeEach(async () => {
   mockSharing.setGithubSharingEnabled.mockClear()
   mockSharing.enableGithubSharingIfInUse.mockClear()
   mockBuono.setDefaultBuonoValueCents.mockClear()
+  mockLang.setLanguage.mockClear()
+  mockLang.getStoredLang.mockReturnValue(null)
 })
 
 describe('isBackupData', () => {
@@ -150,6 +161,12 @@ describe('exportData', () => {
   it('include il valore predefinito del buono in settings.defaultBuonoValueCents', async () => {
     mockBuono.getDefaultBuonoValueCents.mockReturnValueOnce(925)
     expect((await exportData()).settings?.defaultBuonoValueCents).toBe(925)
+  })
+
+  it('include la lingua scelta in settings.language, niente se non l\'ha mai scelta', async () => {
+    expect((await exportData()).settings?.language).toBeUndefined()
+    mockLang.getStoredLang.mockReturnValue('en')
+    expect((await exportData()).settings?.language).toBe('en')
   })
 
   it('include settings.weekStartDay = 0 quando non configurato', async () => {
@@ -405,6 +422,15 @@ describe('importData', () => {
     await importData({ ...validBase, settings: { weekStartDay: 0, defaultBuonoValueCents: NaN } })
     await importData({ ...validBase, settings: { weekStartDay: 0 } })
     expect(mockBuono.setDefaultBuonoValueCents).not.toHaveBeenCalled()
+  })
+
+  it('ripristina la lingua dal backup, ignorando valori non validi o assenti', async () => {
+    await importData({ ...validBase, settings: { weekStartDay: 0, language: 'en' } })
+    expect(mockLang.setLanguage).toHaveBeenLastCalledWith('en')
+    mockLang.setLanguage.mockClear()
+    await importData({ ...validBase, settings: { weekStartDay: 0, language: 'fr' as 'it' } })
+    await importData({ ...validBase, settings: { weekStartDay: 0 } })
+    expect(mockLang.setLanguage).not.toHaveBeenCalled()
   })
 
   it('non cambia il tema se il backup non lo contiene (retrocompat)', async () => {

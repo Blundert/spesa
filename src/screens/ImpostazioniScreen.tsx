@@ -4,7 +4,8 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import type { PWAInstallElement } from '@khmyznikov/pwa-install'
-import { LANG_KEY, type Lang } from '../i18n'
+import { setLanguage } from '../lib/langSettings'
+import { type Lang } from '../i18n'
 import { getWeekStartDay, setWeekStartDay } from '../lib/weekSettings'
 import { getDefaultBuonoValueCents, setDefaultBuonoValueCents } from '../lib/buoniSettings'
 import { BuonoValueStepper } from '../components/BuoniSheet'
@@ -39,8 +40,7 @@ export function ImpostazioniScreen() {
   const current: Lang = i18n.language.startsWith('en') ? 'en' : 'it'
 
   const setLang = (lng: Lang) => {
-    void i18n.changeLanguage(lng)
-    localStorage.setItem(LANG_KEY, lng)
+    setLanguage(lng)
   }
 
   const handleWeekStart = (day: number) => {

@@ -2,6 +2,14 @@ export type ChangelogEntry = { it: string[]; en: string[] }
 
 // Ordine: più recente in cima. Aggiungere una entry ad ogni nuova versione.
 export const changelog: Record<string, ChangelogEntry> = {
+  '1.8.4': {
+    it: [
+      'La lingua scelta ora viaggia nel backup (esporta/importa e sincronizzazione): un dispositivo che ripristina i dati riparte con la stessa lingua',
+    ],
+    en: [
+      'The chosen language now travels in the backup (export/import and sync): a device restoring the data starts with the same language',
+    ],
+  },
   '1.8.3': {
     it: [
       'Il valore predefinito del buono pasto ora viaggia nel backup (esporta/importa e sincronizzazione): un dispositivo che ripristina i dati riparte con lo stesso valore',
