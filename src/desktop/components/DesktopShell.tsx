@@ -27,7 +27,9 @@ export function DesktopShell() {
           height: '100%',
         }}
       >
-        <Outlet />
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          <Outlet />
+        </div>
       </main>
     </div>
   )

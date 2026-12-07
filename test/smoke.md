@@ -297,6 +297,7 @@ Nota: il service worker è attivo solo in build di produzione (`npm run build` +
 10. Supermercati → aggiungi/elimina, tessera fedeltà (carica/sostituisci/rimuovi), ultima visita con anno. Piatti → aggiungi/modifica/elimina con ingredienti. Liste → riordino con frecce, archiviate da ripristinare/eliminare
 11. Impostazioni → tutte quelle del mobile: versione (→ Novità), aggiorna/installa app, lingua, buoni, inizio settimana, tutorial, esporta/importa, azzera tutti i dati (con conferma), un link "Sincronizzazione e cronologia" (la sync GitHub sta nella sua pagina, vedi Flusso 41), debug viewport
 12. Con la finestra < 768 px (e ricarica) l'app mobile è identica a prima
+13. Finestra larga (es. 1600 px e 1920 px): il contenuto di ogni pagina è centrato nell'area a destra del menu (margini uguali ai due lati, larghezza massima 1200 px), non attaccato al menu; a 1280 px e sotto i 1200 px utili riempie l'area come prima
 
 ### Flusso 34 — Desktop ↔ mobile al volo e menu compatto
 1. Da desktop (es. 1280 px) apri Statistiche (`/stats`), poi restringi la finestra sotto i 768 px senza ricaricare → compare l'app mobile sulla stessa pagina (`/statistiche`), niente schermo vuoto lungo, nessun errore in console. Riallarga → torna il desktop su `/stats`

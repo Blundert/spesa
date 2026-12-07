@@ -2,6 +2,14 @@ export type ChangelogEntry = { it: string[]; en: string[] }
 
 // Ordine: più recente in cima. Aggiungere una entry ad ogni nuova versione.
 export const changelog: Record<string, ChangelogEntry> = {
+  '1.4.12': {
+    it: [
+      'Desktop: il contenuto delle pagine è centrato nell\'area accanto al menu invece di restare appoggiato a sinistra sugli schermi larghi',
+    ],
+    en: [
+      'Desktop: page content is centred in the area next to the menu instead of sitting against the left on wide screens',
+    ],
+  },
   '1.4.11': {
     it: [
       'Sincronizzazione: meno richieste di "Rivedi e unisci" con le liste condivise. Gli articoli (e i supermercati) che esistono solo perché arrivano da una lista condivisa o dalla spesa di un altro non finiscono più nel backup personale: ogni dispositivo li riceve per conto suo e in momenti diversi, e bastava questo per far risultare diversi i backup. Quelli che usi anche tu restano',
