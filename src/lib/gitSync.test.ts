@@ -1,4 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+// Il tema ha bisogno del DOM: qui basta che il backup lo legga e lo ripristini.
+vi.mock('../theme/themeStore', () => ({
+  getThemePref: () => ({ theme: 'chiaro', auto: false }),
+  setThemePref: () => undefined,
+}))
 import { db, wipeAllData } from '../db/db'
 import { exportData, type BackupData } from '../db/backup'
 import { getSafetySnapshots } from '../db/repositories/safetySnapshots'

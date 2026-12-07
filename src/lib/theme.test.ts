@@ -14,6 +14,7 @@ import {
   AUTO_DARK_THEME,
   isThemeId,
   parseThemePref,
+  coerceThemePref,
   serializeThemePref,
   resolveTheme,
 } from './theme'
@@ -52,6 +53,16 @@ describe('parseThemePref / serializeThemePref', () => {
   it('un valore rovinato o non oggetto ricade sul tema di sempre', () => {
     for (const raw of ['', '{boh', 'null', '42', '"scuro"']) {
       expect(parseThemePref(raw)).toEqual({ theme: DEFAULT_THEME, auto: false })
+    }
+  })
+})
+
+describe('coerceThemePref', () => {
+  it('accetta un oggetto valido e rimedia a tutto il resto', () => {
+    expect(coerceThemePref({ theme: 'oceano', auto: true })).toEqual({ theme: 'oceano', auto: true })
+    expect(coerceThemePref({ theme: 'rosa' })).toEqual({ theme: DEFAULT_THEME, auto: false })
+    for (const v of [null, undefined, 'scuro', 3]) {
+      expect(coerceThemePref(v)).toEqual({ theme: DEFAULT_THEME, auto: false })
     }
   })
 })

@@ -11,7 +11,12 @@ import {
 // Preferenza del tema: salvata sul dispositivo, applicata come attributo su <html>
 // (i token stanno in themes.css) e al colore della barra del browser.
 
-const query = window.matchMedia('(prefers-color-scheme: dark)')
+// Lazy: il modulo viene importato anche da codice che gira senza finestra (backup nei test).
+let queryList: MediaQueryList | null = null
+function query(): MediaQueryList {
+  queryList ??= window.matchMedia('(prefers-color-scheme: dark)')
+  return queryList
+}
 const listeners = new Set<() => void>()
 
 function read(): ThemePref {
@@ -25,7 +30,7 @@ function read(): ThemePref {
 let current: ThemePref = read()
 
 function apply(): void {
-  const id = resolveTheme(current, query.matches)
+  const id = resolveTheme(current, query().matches)
   document.documentElement.setAttribute('data-app-theme', id)
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_PREVIEW[id].bg)
 }
@@ -52,7 +57,7 @@ export function setThemePref(next: ThemePref): void {
 /** Da chiamare una volta all'avvio: segue il tema del dispositivo e le modifiche fatte da un'altra scheda. */
 export function initTheme(): void {
   apply()
-  query.addEventListener('change', () => {
+  query().addEventListener('change', () => {
     if (current.auto) emit()
   })
   window.addEventListener('storage', (e) => {

@@ -545,3 +545,9 @@ Tutto è locale: nessun server. Il link ha la forma `https://<sito>/#l=…` (il 
 3. Vai alla settimana prima o dopo con le frecce: nessuna pillola, solo sigle e numeri
 4. Cambia tema (Chiaro, Scuro, Salvia, Oceano, Notte, Contrasto): la pillola resta ben leggibile e si stacca dalla scheda in tutti. Desktop a ~800 px: nessuno scroll orizzontale e `SAB 28` non va a capo
 5. Lascia la pagina aperta oltre la mezzanotte (o cambia la data del dispositivo e torna alla scheda): la pillola passa al giorno nuovo senza ricaricare; se la settimana mostrata non è più quella corrente la pillola sparisce
+
+### Flusso 61 — Il backup salva anche il tema (mobile e desktop)
+1. Impostazioni → Aspetto: scegli "Salvia", poi "Esporta dati": nel JSON scaricato `settings.theme` è `{"theme":"salvia","auto":false}`. Con "Segui il sistema" attivo è `"auto":true`
+2. Cambia tema in "Scuro", poi "Importa dati" con il file di prima → l'app torna subito in Salvia (senza ricaricare), su mobile (~390 px) e su desktop (~1280 px)
+3. Importa un backup vecchio senza `settings.theme` → il tema resta quello attuale
+4. Con la sincronizzazione GitHub: cambia tema su un dispositivo e sincronizza; "Scarica da remoto" sull'altro riporta lo stesso tema. Cambiare solo il tema non fa comparire "Rivedi e unisci"

@@ -31,16 +31,20 @@ export function isThemeId(value: unknown): value is ThemeId {
   return typeof value === 'string' && (THEME_IDS as readonly string[]).includes(value)
 }
 
+/** Rende una preferenza di tema da un valore qualunque (file, backup): ciò che manca o è rovinato dà il tema di sempre. */
+export function coerceThemePref(parsed: unknown): ThemePref {
+  if (typeof parsed !== 'object' || parsed === null) return { theme: DEFAULT_THEME, auto: false }
+  const { theme, auto } = parsed as { theme?: unknown; auto?: unknown }
+  return { theme: isThemeId(theme) ? theme : DEFAULT_THEME, auto: auto === true }
+}
+
 /** Legge la preferenza salvata; qualunque valore mancante o rovinato dà il tema di sempre. */
 export function parseThemePref(raw: string | null): ThemePref {
-  if (raw === null) return { theme: DEFAULT_THEME, auto: false }
+  if (raw === null) return coerceThemePref(null)
   try {
-    const parsed: unknown = JSON.parse(raw)
-    if (typeof parsed !== 'object' || parsed === null) return { theme: DEFAULT_THEME, auto: false }
-    const { theme, auto } = parsed as { theme?: unknown; auto?: unknown }
-    return { theme: isThemeId(theme) ? theme : DEFAULT_THEME, auto: auto === true }
+    return coerceThemePref(JSON.parse(raw))
   } catch {
-    return { theme: DEFAULT_THEME, auto: false }
+    return coerceThemePref(null)
   }
 }
 

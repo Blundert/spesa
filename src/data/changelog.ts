@@ -2,6 +2,14 @@ export type ChangelogEntry = { it: string[]; en: string[] }
 
 // Ordine: più recente in cima. Aggiungere una entry ad ogni nuova versione.
 export const changelog: Record<string, ChangelogEntry> = {
+  '1.5.0': {
+    it: [
+      'Backup: ora salva anche il tema scelto (e "Segui il sistema"). Ripristinando un backup, o scaricando i dati da GitHub, il tema torna com\'era',
+    ],
+    en: [
+      'Backup: it now also saves the chosen theme (and "Follow the system"). Restoring a backup, or downloading the data from GitHub, brings the theme back as it was',
+    ],
+  },
   '1.4.12': {
     it: [
       'Desktop: il contenuto delle pagine è centrato nell\'area accanto al menu invece di restare appoggiato a sinistra sugli schermi larghi',

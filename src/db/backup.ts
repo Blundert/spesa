@@ -13,6 +13,8 @@ import type {
   ShoppingList,
 } from './types'
 import { getWeekStartDay, setWeekStartDay } from '../lib/weekSettings'
+import { coerceThemePref, type ThemePref } from '../lib/theme'
+import { getThemePref, setThemePref } from '../theme/themeStore'
 
 /** Versione del formato di backup (allineata allo schema Dexie). */
 export const BACKUP_VERSION = 8
@@ -33,7 +35,8 @@ export interface BackupData {
   dishIngredients?: DishIngredient[]
   /** Assente nei backup precedenti alla v8 (più liste): tutto finisce nella lista iniziale. */
   shoppingLists?: ShoppingList[]
-  settings?: { weekStartDay: number }
+  /** `theme` assente nei backup precedenti alla v1.4.13: in quel caso il tema del dispositivo non cambia. */
+  settings?: { weekStartDay: number; theme?: ThemePref }
 }
 
 /**
@@ -118,7 +121,7 @@ export async function exportData(): Promise<BackupData> {
     dishes,
     dishIngredients,
     shoppingLists: withoutSharedSyncState(shoppingLists),
-    settings: { weekStartDay: getWeekStartDay() },
+    settings: { weekStartDay: getWeekStartDay(), theme: getThemePref() },
   }
 }
 
@@ -194,5 +197,8 @@ export async function importData(data: BackupData): Promise<void> {
   )
   if (data.settings?.weekStartDay !== undefined) {
     setWeekStartDay(data.settings.weekStartDay)
+  }
+  if (data.settings?.theme !== undefined) {
+    setThemePref(coerceThemePref(data.settings.theme))
   }
 }

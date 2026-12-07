@@ -9,6 +9,13 @@ vi.mock('../lib/weekSettings', () => ({
   setWeekStartDay: mockSetWeekStartDay,
 }))
 
+const mockGetThemePref = vi.hoisted(() => vi.fn(() => ({ theme: 'chiaro', auto: false })))
+const mockSetThemePref = vi.hoisted(() => vi.fn())
+vi.mock('../theme/themeStore', () => ({
+  getThemePref: mockGetThemePref,
+  setThemePref: mockSetThemePref,
+}))
+
 const validBase: BackupData = {
   version: BACKUP_VERSION,
   exportedAt: 0,
@@ -73,6 +80,7 @@ beforeEach(async () => {
   await clearAll()
   mockGetWeekStartDay.mockReturnValue(0)
   mockSetWeekStartDay.mockClear()
+  mockSetThemePref.mockClear()
 })
 
 describe('isBackupData', () => {
@@ -110,6 +118,12 @@ describe('exportData', () => {
     mockGetWeekStartDay.mockReturnValue(3)
     const data = await exportData()
     expect(data.settings?.weekStartDay).toBe(3)
+  })
+
+  it('include il tema scelto in settings.theme', async () => {
+    mockGetThemePref.mockReturnValueOnce({ theme: 'salvia', auto: true })
+    const data = await exportData()
+    expect(data.settings?.theme).toEqual({ theme: 'salvia', auto: true })
   })
 
   it('include settings.weekStartDay = 0 quando non configurato', async () => {
@@ -325,6 +339,22 @@ describe('importData', () => {
     const backup: BackupData = { ...validBase, settings: { weekStartDay: 5 } }
     await importData(backup)
     expect(mockSetWeekStartDay).toHaveBeenCalledWith(5)
+  })
+
+  it('ripristina il tema da settings nel backup', async () => {
+    await importData({ ...validBase, settings: { weekStartDay: 0, theme: { theme: 'notte', auto: false } } })
+    expect(mockSetThemePref).toHaveBeenCalledWith({ theme: 'notte', auto: false })
+  })
+
+  it('un tema rovinato nel backup ripiega sul tema di sempre', async () => {
+    const theme = { theme: 'rosa', auto: true } as unknown as { theme: 'chiaro'; auto: boolean }
+    await importData({ ...validBase, settings: { weekStartDay: 0, theme } })
+    expect(mockSetThemePref).toHaveBeenCalledWith({ theme: 'chiaro', auto: true })
+  })
+
+  it('non cambia il tema se il backup non lo contiene (retrocompat)', async () => {
+    await importData({ ...validBase, settings: { weekStartDay: 2 } })
+    expect(mockSetThemePref).not.toHaveBeenCalled()
   })
 
   it('non chiama setWeekStartDay se il backup non ha settings (retrocompat)', async () => {
